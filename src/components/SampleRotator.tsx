@@ -8,6 +8,9 @@ export interface SampleRotatorThumbnail {
 
 interface SampleRotatorProps {
   frames: string[];
+  srcSets?: (string | undefined)[];
+  sizes?: string;
+  fetchPriority?: 'high' | 'auto' | 'low';
   alt: string;
   width: number;
   height: number;
@@ -28,6 +31,9 @@ function prefersReducedMotion(): boolean {
 
 export const SampleRotator: React.FC<SampleRotatorProps> = ({
   frames,
+  srcSets,
+  sizes,
+  fetchPriority,
   alt,
   width,
   height,
@@ -365,6 +371,9 @@ export const SampleRotator: React.FC<SampleRotatorProps> = ({
         ) : (
           <img
             src={frames[activeIndex]}
+            srcSet={srcSets?.[activeIndex]}
+            sizes={srcSets?.[activeIndex] ? sizes : undefined}
+            fetchPriority={fetchPriority}
             alt={`${alt} — زاوية ${activeIndex + 1}`}
             width={width}
             height={height}

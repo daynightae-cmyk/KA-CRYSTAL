@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { stripRouterBase } from './AppRouterContext';
 
 type SplashPhase = 'idle' | 'drawing' | 'lockup' | 'dissolve' | 'done';
 
@@ -29,7 +30,8 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onComplete }) => {
     if (params.get('splash') === '1') return 'idle';
     if (params.get('autostart') === '1') return 'done';
     if (window.location.hash) return 'done';
-    if (window.location.pathname !== '/' && window.location.pathname !== '') return 'done';
+    const appPath = stripRouterBase(window.location.pathname);
+    if (appPath !== '/') return 'done';
     try {
       if (window.sessionStorage.getItem(SPLASH_SESSION_KEY) === '1') return 'done';
     } catch {
@@ -51,6 +53,15 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onComplete }) => {
       window.sessionStorage.setItem(SPLASH_SESSION_KEY, '1');
     } catch {
       // ignore storage restriction
+    }
+
+    const hadScrollRestoration = 'scrollRestoration' in window.history;
+    const prevRestoration = hadScrollRestoration ? window.history.scrollRestoration : 'auto';
+    if (hadScrollRestoration) {
+      window.history.scrollRestoration = 'manual';
+    }
+    if (window.scrollY !== 0) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
 
     // Lock vertical scroll cleanly while overlay plays without shifting layout height
@@ -93,6 +104,9 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onComplete }) => {
 
     return () => {
       document.body.style.overflow = prevOverflow;
+      if (hadScrollRestoration) {
+        window.history.scrollRestoration = prevRestoration;
+      }
       window.clearTimeout(t1);
       window.clearTimeout(t2);
       window.clearTimeout(t3);

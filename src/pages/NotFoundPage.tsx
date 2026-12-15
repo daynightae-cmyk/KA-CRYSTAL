@@ -1,8 +1,15 @@
 import React from 'react';
 import { resolveSceneAsset } from '../data/siteData';
 import { AppLink } from '../components/AppRouterContext';
+import { usePageMeta } from '../seo/usePageMeta';
 
 export const NotFoundPage: React.FC = () => {
+  usePageMeta({
+    title: '404 — الضوء لم يجد طريقه | KA CRYSTAL',
+    description: 'الصفحة غير موجودة. عد إلى الصفحة الرئيسية أو استكشف متجر KA CRYSTAL.',
+    path: '/404.html',
+  });
+
   return (
     <section
       data-page="404"

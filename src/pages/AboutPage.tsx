@@ -1,6 +1,7 @@
 import React from 'react';
 import { resolveSceneAsset } from '../data/siteData';
 import { AppLink } from '../components/AppRouterContext';
+import { usePageMeta } from '../seo/usePageMeta';
 
 const PILLARS = [
   'العاطفة أولًا',
@@ -19,6 +20,21 @@ const UAE_CONCEPTS = [
 ];
 
 export const AboutPage: React.FC = () => {
+  usePageMeta({
+    title: 'الدار — هوية إماراتية وحرفة عالمية | KA CRYSTAL',
+    description:
+      'KA CRYSTAL دار هدايا فاخرة في الإمارات العربية المتحدة متخصصة في نقش الذكريات ثلاثيًا داخل الكريستال.',
+    path: '/about/',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: 'https://kacrystal.com/' },
+        { '@type': 'ListItem', position: 2, name: 'الدار', item: 'https://kacrystal.com/about/' },
+      ],
+    },
+  });
+
   return (
     <div data-page="about">
       {/* 1. Header (100svh) */}
@@ -114,7 +130,7 @@ export const AboutPage: React.FC = () => {
             <p className="font-en-display text-2xl text-[#F7F2E8] m-0">
               Ahmed Al Hamidi — Manager Partner
             </p>
-            <p className="text-xs text-[#E8EDF2]/55 m-0">KA CRYSTAL · الإمارات العربية المتحدة</p>
+            <p className="text-xs text-[#E8EDF2]/65 m-0">KA CRYSTAL · الإمارات العربية المتحدة</p>
           </div>
           <AppLink to="/collections/" className="btn btn--primary">
             شاهد المتجر

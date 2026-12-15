@@ -16,7 +16,8 @@ import { AppLink } from '../components/AppRouterContext';
 import { CrystalViewport3D } from '../components/CrystalViewport3D';
 import { SampleRotator } from '../components/SampleRotator';
 import { MultiAngleCard } from '../components/MultiAngleCard';
-import { productToModelId } from '../three/crystalModels';
+import { productToModelId } from '../three/crystalModelSpecs';
+import { usePageMeta } from '../seo/usePageMeta';
 
 interface ProductPageProps {
   product: ProductItem;
@@ -46,72 +47,63 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product }) => {
       ? window.location.href
       : `https://kacrystal.com/collections/${product.collection}/${product.slug}/`;
 
-  // Dynamic <title>, <meta>, og:image, and Schema.org Product JSON-LD (no aggregateRating)
-  useEffect(() => {
-    const prevTitle = document.title;
-    const title = `${product.name_ar} — ${product.size} | KA CRYSTAL`;
-    const desc = `${product.name_ar} (${product.size}) — ${product.bullets_ar.join(' · ')}. من ${product.price_aed} د.إ (إرشادي).`;
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://kacrystal.com';
-    const canonical = `${origin}/collections/${product.collection}/${product.slug}/`;
-    const ogImage = `${origin}${angles.a}`;
+  const canonicalPath = `/collections/${product.collection}/${product.slug}/`;
+  const canonicalUrl = `https://kacrystal.com${canonicalPath}`;
+  const metaDesc = `${product.name_ar} (${product.size}) — ${product.bullets_ar.join(' · ')}. من ${product.price_aed} د.إ (إرشادي).`;
+  const origin =
+    typeof window !== 'undefined' && window.location.origin.startsWith('http')
+      ? window.location.origin
+      : 'https://kacrystal.com';
 
-    document.title = title;
-
-    const setMeta = (attr: 'name' | 'property', key: string, value: string) => {
-      let el = document.head.querySelector(`meta[${attr}="${key}"]`);
-      if (!el) {
-        el = document.createElement('meta');
-        el.setAttribute(attr, key);
-        document.head.appendChild(el);
-      }
-      el.setAttribute('content', value);
-    };
-
-    setMeta('name', 'description', desc);
-    setMeta('property', 'og:title', title);
-    setMeta('property', 'og:description', desc);
-    setMeta('property', 'og:image', ogImage);
-
-    let ldEl = document.head.querySelector('script[data-ka-product-ld="true"]');
-    if (!ldEl) {
-      ldEl = document.createElement('script');
-      ldEl.setAttribute('type', 'application/ld+json');
-      ldEl.setAttribute('data-ka-product-ld', 'true');
-      document.head.appendChild(ldEl);
-    }
-    ldEl.textContent = JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'Product',
-      name: product.name_ar,
-      alternateName: product.name_en,
-      description: desc,
-      sku: product.id,
-      url: canonical,
-      image: angles.list.map((p) => `${origin}${p}`),
-      brand: {
-        '@type': 'Brand',
-        name: 'KA CRYSTAL',
-      },
-      offers: {
-        '@type': 'Offer',
-        priceCurrency: 'AED',
-        price: product.price_aed,
-        url: canonical,
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
+  usePageMeta({
+    title: `${product.name_ar} — ${product.size} | KA CRYSTAL`,
+    description: metaDesc,
+    path: canonicalPath,
+    image: angles.hasMaster ? angles.masters[0] : angles.a,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: product.name_ar,
+        alternateName: product.name_en,
+        description: metaDesc,
+        sku: product.id,
+        url: canonicalUrl,
+        image: (angles.hasMaster ? angles.masters : angles.list).map((p) => `${origin}${p}`),
+        brand: {
+          '@type': 'Brand',
+          name: 'KA CRYSTAL',
+        },
+        offers: {
+          '@type': 'Offer',
           priceCurrency: 'AED',
           price: product.price_aed,
-          valueAddedTaxIncluded: false,
+          url: canonicalUrl,
+          priceSpecification: {
+            '@type': 'UnitPriceSpecification',
+            priceCurrency: 'AED',
+            price: product.price_aed,
+            valueAddedTaxIncluded: false,
+          },
         },
       },
-    });
-
-    return () => {
-      document.title = prevTitle;
-      const existingLd = document.head.querySelector('script[data-ka-product-ld="true"]');
-      if (existingLd) existingLd.remove();
-    };
-  }, [angles, product]);
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: 'https://kacrystal.com/' },
+          { '@type': 'ListItem', position: 2, name: 'المتجر', item: 'https://kacrystal.com/collections/' },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: collection?.name_ar ?? product.collection,
+            item: `https://kacrystal.com/collections/?c=${product.collection}`,
+          },
+          { '@type': 'ListItem', position: 4, name: product.name_ar, item: canonicalUrl },
+        ],
+      },
+    ],
+  });
 
   const related = useMemo(
     () =>
@@ -172,7 +164,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product }) => {
               >
                 {product.name_ar}
               </h1>
-              <p className="font-en-label text-xs tracking-[0.12em] text-[#E8EDF2]/55 m-0">
+              <p className="font-en-label text-xs tracking-[0.12em] text-[#E8EDF2]/65 m-0">
                 {product.size}
               </p>
             </div>
@@ -184,9 +176,9 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product }) => {
                   {product.price_aed.toLocaleString('en-US')}
                 </span>
                 <span className="text-base text-[#C8A96A]">د.إ</span>
-                <sup className="text-[11px] text-[#E8EDF2]/45">إرشادي</sup>
+                <sup className="text-[11px] text-[#E8EDF2]/65">إرشادي</sup>
               </div>
-              <p className="text-xs text-[#E8EDF2]/50 m-0">
+              <p className="text-xs text-[#E8EDF2]/65 m-0">
                 سعر إرشادي · غير شامل 5٪ ضريبة قيمة مضافة
               </p>
               {product.led && product.note_ar && (
@@ -214,7 +206,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product }) => {
               >
                 استفسار بالبريد
               </a>
-              <p className="text-xs text-[#E8EDF2]/50 text-center m-0 pt-1">
+              <p className="text-xs text-[#E8EDF2]/65 text-center m-0 pt-1">
                 لا نقش قبل اعتماد المعاينة.
               </p>
             </div>
@@ -243,12 +235,15 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product }) => {
                   معاينة ثلاثية الأبعاد 3D
                 </button>
               </div>
-              <span className="font-en-label text-xs text-[#E8EDF2]/50">{product.size}</span>
+              <span className="font-en-label text-xs text-[#E8EDF2]/65">{product.size}</span>
             </div>
 
             {viewMode === 'angles' ? (
               <SampleRotator
                 frames={angles.list}
+                srcSets={angles.srcSets}
+                sizes="(min-width: 1024px) 500px, 92vw"
+                fetchPriority="high"
                 alt={product.name_ar}
                 width={600}
                 height={750}
@@ -321,7 +316,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product }) => {
                 إضافات مناسبة لهذه القطعة
               </h2>
             </div>
-            <p className="text-xs text-[#E8EDF2]/55 m-0">{ADDONS_META.note}</p>
+            <p className="text-xs text-[#E8EDF2]/65 m-0">{ADDONS_META.note}</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -401,7 +396,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product }) => {
             <text x="180" y="75" fill="#F7F2E8" fontSize="14" fontFamily="Inter, sans-serif">
               {product.size}
             </text>
-            <text x="180" y="98" fill="rgba(232,237,242,0.55)" fontSize="12" fontFamily="Tajawal, sans-serif">
+            <text x="180" y="98" fill="rgba(232,237,242,0.72)" fontSize="12" fontFamily="Tajawal, sans-serif">
               المقاسات تقريبية ±2 مم
             </text>
           </svg>

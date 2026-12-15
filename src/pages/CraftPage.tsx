@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { resolveSceneAsset } from '../data/siteData';
 import { AppLink } from '../components/AppRouterContext';
 import { CrystalViewport3D } from '../components/CrystalViewport3D';
-import { CRYSTAL_MODEL_SPECS, CrystalModelId } from '../three/crystalModels';
+import { CRYSTAL_MODEL_SPECS, CrystalModelId } from '../three/crystalModelSpecs';
+import { usePageMeta } from '../seo/usePageMeta';
 
 interface Hotspot {
   id: string;
@@ -51,6 +52,21 @@ const HOTSPOTS: Hotspot[] = [
 ];
 
 export const CraftPage: React.FC = () => {
+  usePageMeta({
+    title: 'الحرفة والتقنية — النقش تحت السطح | KA CRYSTAL',
+    description:
+      'تعرّف على تقنية النقش بالليزر ثلاثي الأبعاد داخل الكريستال البصري، تشريح القطعة، ومختبر النماذج ثلاثية الأبعاد.',
+    path: '/craft/',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: 'https://kacrystal.com/' },
+        { '@type': 'ListItem', position: 2, name: 'الحرفة', item: 'https://kacrystal.com/craft/' },
+      ],
+    },
+  });
+
   const [activeHotspot, setActiveHotspot] = useState<string>('plane');
   const [selectedModelId, setSelectedModelId] = useState<CrystalModelId>('hero-block');
   const [labLedOn, setLabLedOn] = useState<boolean>(true);

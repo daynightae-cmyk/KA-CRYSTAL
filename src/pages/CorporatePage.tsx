@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Copy, Mail } from 'lucide-react';
+import { CopyIcon, MailIcon } from '../components/Icons';
 import { PACKAGES, resolveSceneAsset } from '../data/siteData';
 import {
   ValidationErrors,
@@ -7,14 +7,23 @@ import {
   calculateCorporateQuote,
   validateLeadForm,
 } from '../utils/logic';
-
-const QUOTE_SHAPES = [
-  { id: 'desk', label: 'مكعب مكتب / جائزة قياسية', basePerPiece: 290 },
-  { id: 'apex', label: 'جائزة Apex ثلاثية الأبعاد', basePerPiece: 356 },
-  { id: 'plaque', label: 'درع تسليم عقارات كبير', basePerPiece: 620 },
-];
+import { usePageMeta } from '../seo/usePageMeta';
 
 export const CorporatePage: React.FC = () => {
+  usePageMeta({
+    title: 'هدايا الشركات والمؤسسات | KA CRYSTAL',
+    description:
+      'جوائز الموظفين، هدايا كبار الشخصيات، وتسليم العقارات. ثلاث باقات إرشادية وحاسبة تقديرية لطلبات الشركات.',
+    path: '/corporate/',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: 'https://kacrystal.com/' },
+        { '@type': 'ListItem', position: 2, name: 'الشركات', item: 'https://kacrystal.com/corporate/' },
+      ],
+    },
+  });
   const [qty, setQty] = useState<number>(100);
   const [shapeId, setShapeId] = useState<string>('apex');
   const [brandedPkg, setBrandedPkg] = useState<boolean>(true);
@@ -31,7 +40,8 @@ export const CorporatePage: React.FC = () => {
   const [draftReady, setDraftReady] = useState<{ href: string; bodyText: string } | null>(null);
   const [copyMsg, setCopyMsg] = useState<string | null>(null);
 
-  const selectedShape = QUOTE_SHAPES.find((s) => s.id === shapeId) ?? QUOTE_SHAPES[1];
+  const selectedShape =
+    PACKAGES.quote_shapes.find((s) => s.id === shapeId) ?? PACKAGES.quote_shapes[1];
 
   const quoteResult = useMemo(
     () =>
@@ -174,7 +184,7 @@ export const CorporatePage: React.FC = () => {
                         {tier.from_aed.toLocaleString('en-US')}
                       </span>
                       <span className="text-sm text-[#C8A96A]">د.إ</span>
-                      <sup className="text-[10px] text-[#E8EDF2]/45">إرشادي</sup>
+                      <sup className="text-[10px] text-[#E8EDF2]/65">إرشادي</sup>
                     </div>
                   ) : (
                     <span className="text-lg text-[#F1DCA8]">حسب المشروع</span>
@@ -249,7 +259,7 @@ export const CorporatePage: React.FC = () => {
                   onChange={(e) => setShapeId(e.target.value)}
                   className="w-full bg-[#111114] text-[#F7F2E8] text-xs border border-[rgba(200,169,106,0.22)] rounded-[2px] px-3 py-2.5"
                 >
-                  {QUOTE_SHAPES.map((s) => (
+                  {PACKAGES.quote_shapes.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.label}
                     </option>
@@ -298,7 +308,7 @@ export const CorporatePage: React.FC = () => {
               >
                 {quoteResult.formattedRange}
               </div>
-              <p className="text-xs text-[#E8EDF2]/55 m-0">
+              <p className="text-xs text-[#E8EDF2]/65 m-0">
                 تقدير إرشادي. السعر النهائي بعد مراجعة التصميم والتغليف.
               </p>
             </div>
@@ -496,7 +506,7 @@ export const CorporatePage: React.FC = () => {
             </div>
 
             <button type="submit" className="btn btn--primary">
-              <Mail className="w-4 h-4" />
+              <MailIcon className="w-4 h-4" />
               <span>جهّز طلب عرض السعر</span>
             </button>
 
@@ -510,7 +520,7 @@ export const CorporatePage: React.FC = () => {
                     فتح البريد
                   </a>
                   <button type="button" onClick={handleCopy} className="btn btn--ghost btn--sm">
-                    <Copy className="w-3.5 h-3.5" />
+                    <CopyIcon className="w-3.5 h-3.5" />
                     <span>نسخ النص</span>
                   </button>
                 </div>

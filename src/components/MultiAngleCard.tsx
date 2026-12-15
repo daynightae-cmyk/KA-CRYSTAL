@@ -107,6 +107,8 @@ export const MultiAngleCard: React.FC<MultiAngleCardProps> = ({
           <>
             <img
               src={angles.a}
+              srcSet={angles.srcSets[0]}
+              sizes={angles.hasMaster ? '(min-width: 1024px) 30vw, (min-width: 768px) 46vw, 94vw' : undefined}
               alt={`${product.name_ar} — ${product.size}`}
               width={600}
               height={750}
@@ -123,6 +125,8 @@ export const MultiAngleCard: React.FC<MultiAngleCardProps> = ({
                   <img
                     key={src}
                     src={src}
+                    srcSet={angles.srcSets[idx]}
+                    sizes={angles.hasMaster ? '(min-width: 1024px) 30vw, (min-width: 768px) 46vw, 94vw' : undefined}
                     alt=""
                     aria-hidden="true"
                     width={600}
@@ -152,7 +156,7 @@ export const MultiAngleCard: React.FC<MultiAngleCardProps> = ({
       <div className="product-card__body space-y-1.5">
         <h2 className="product-card__name m-0">{product.name_ar}</h2>
         {showSize && (
-          <p className="font-en-label text-xs tracking-[0.08em] text-[#E8EDF2]/45 m-0">
+          <p className="font-en-label text-xs tracking-[0.08em] text-[#E8EDF2]/65 m-0">
             {product.size}
           </p>
         )}
@@ -160,7 +164,7 @@ export const MultiAngleCard: React.FC<MultiAngleCardProps> = ({
           <span>من</span>
           <span className="num-tabular">{product.price_aed.toLocaleString('en-US')}</span>
           <span>د.إ</span>
-          <sup className="text-[10px] text-[#E8EDF2]/45">إرشادي</sup>
+          <sup className="text-[10px] text-[#E8EDF2]/65">إرشادي</sup>
         </div>
       </div>
     </AppLink>

@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ADDONS, COLLECTIONS, DUPLICATE_LADDER, PRODUCTS } from '../data/siteData';
+import fs from 'node:fs';
+import path from 'node:path';
+import { ADDONS, COLLECTIONS, DUPLICATE_LADDER, PACKAGES, PRODUCTS } from '../data/siteData';
 import {
   buildCorporateQuoteMailto,
   buildProductInquiryMailto,
@@ -19,26 +21,46 @@ import {
   wrapFrameIndex,
 } from './logic';
 
-test('filterAndSortProducts filters by collection and sorts numerically', () => {
+test('filterAndSortProducts filters by collection and sorts dynamically from canonical JSON', () => {
+  const expectedMin = Math.min(...PRODUCTS.map((p) => p.price_aed));
+  const expectedMax = Math.max(...PRODUCTS.map((p) => p.price_aed));
+
   const allAsc = filterAndSortProducts(PRODUCTS, 'all', 'price-asc');
-  assert.equal(allAsc.length, 17);
-  assert.equal(allAsc[0].price_aed, 149);
-  assert.equal(allAsc[allAsc.length - 1].price_aed, 1599);
+  assert.equal(allAsc.length, PRODUCTS.length);
+  assert.equal(allAsc[0].price_aed, expectedMin);
+  assert.equal(allAsc[allAsc.length - 1].price_aed, expectedMax);
 
   const ledOnly = filterAndSortProducts(PRODUCTS, 'led', 'price-desc');
-  assert.equal(ledOnly.length, 3);
+  const expectedLedCount = PRODUCTS.filter((p) => p.collection === 'led').length;
+  assert.equal(ledOnly.length, expectedLedCount);
   assert.ok(ledOnly[0].price_aed >= ledOnly[1].price_aed);
 
   const bySize = filterAndSortProducts(PRODUCTS, 'blocks', 'size');
+  assert.ok(parseSizeMm(bySize[0].size) >= parseSizeMm(bySize[bySize.length - 1].size));
   assert.equal(parseSizeMm(bySize[0].size), 150);
   assert.equal(parseSizeMm(bySize[bySize.length - 1].size), 50);
 });
 
-test('block size ladder lookups match market-anchored JSON prices', () => {
-  assert.equal(computeBlockPriceForMm(PRODUCTS, 50), 299);
-  assert.equal(computeBlockPriceForMm(PRODUCTS, 100), 549);
-  assert.equal(computeBlockPriceForMm(PRODUCTS, 130), 749);
-  assert.equal(computeBlockPriceForMm(PRODUCTS, 150), 949);
+test('collection from_aed floors match exact minimum product prices in each collection', () => {
+  for (const col of COLLECTIONS) {
+    const colProducts = PRODUCTS.filter((p) => p.collection === col.id);
+    assert.ok(colProducts.length > 0, `Collection ${col.id} must contain at least one product`);
+    const minPrice = Math.min(...colProducts.map((p) => p.price_aed));
+    assert.equal(
+      col.from_aed,
+      minPrice,
+      `Collection ${col.id} from_aed (${col.from_aed}) differs from min product price (${minPrice})`
+    );
+  }
+});
+
+test('block size ladder lookups match market-anchored JSON prices dynamically', () => {
+  const blockSizes = [50, 100, 130, 150];
+  for (const mm of blockSizes) {
+    const expected = PRODUCTS.find((p) => p.collection === 'blocks' && parseSizeMm(p.size) === mm);
+    assert.ok(expected, `Missing block ${mm}mm in products.json`);
+    assert.equal(computeBlockPriceForMm(PRODUCTS, mm), expected.price_aed);
+  }
 });
 
 test('angle viewer frame stepping, wrap-around, and pointer fraction math work accurately', () => {
@@ -57,38 +79,64 @@ test('angle viewer frame stepping, wrap-around, and pointer fraction math work a
   assert.equal(pointerFractionToFrameIndex(1.0, 3), 2);
 });
 
-test('add-ons filter per collection and buildProductInquiryMailto lists selected add-ons without fake totals', () => {
+test('add-ons, duplicate ladder percentages, and packages.json follow invariants', () => {
   const carAddons = filterAddonsForCollection(ADDONS, 'car');
   assert.ok(!carAddons.some((a) => a.id === 'led-rotating-base'));
   assert.ok(carAddons.some((a) => a.id === 'text-engraving'));
 
   const ledAddons = filterAddonsForCollection(ADDONS, 'led');
-  assert.equal(ledAddons.length, 6);
-  assert.equal(DUPLICATE_LADDER.length, 2);
+  assert.equal(ledAddons.length, ADDONS.length);
+  assert.equal(DUPLICATE_LADDER.length, 4);
+  for (const tier of DUPLICATE_LADDER) {
+    assert.ok(tier.discount && tier.discount.endsWith('%'), `Missing percentage on tier ${tier.copies}`);
+  }
 
+  assert.equal(PACKAGES.tiers.length, 3);
+  assert.ok(PACKAGES.quote_shapes.length >= 3);
+  for (const shape of PACKAGES.quote_shapes) {
+    assert.ok(Number.isFinite(shape.basePerPiece) && shape.basePerPiece > 0);
+  }
+
+  const firstAddon = ADDONS[0];
   const href = buildProductInquiryMailto(
     'قطعة LED متعددة الأوجه',
     'https://kacrystal.com/collections/led/led-crystal-facet-130/',
-    ['قاعدة دوّارة مضيئة (+220 د.إ)', 'بطاقة إهداء معدنية (+92 د.إ)']
+    [`${firstAddon.name_ar} (+${firstAddon.price_aed} د.إ)`]
   );
   const decoded = decodeURIComponent(href);
   assert.ok(href.startsWith('mailto:admin@kacrystal.com?subject='));
-  assert.ok(decoded.includes('قاعدة دوّارة مضيئة'));
-  assert.ok(decoded.includes('بطاقة إهداء معدنية'));
+  assert.ok(decoded.includes(firstAddon.name_ar));
 });
 
 test('canonical JSON catalog contains zero forbidden commercial words', () => {
   const forbidden = ['خصم', 'عرض', 'شحن مجاني', 'الأكثر مبيعًا', 'تقييم', 'تم الشراء', 'أضف إلى السلة', 'ادفع الآن', 'متوفر', 'غير متوفر'];
-  const serialized = JSON.stringify({ COLLECTIONS, PRODUCTS, ADDONS, DUPLICATE_LADDER });
+  const serialized = JSON.stringify({ COLLECTIONS, PRODUCTS, ADDONS, DUPLICATE_LADDER, PACKAGES });
   for (const word of forbidden) {
     assert.ok(!serialized.includes(word), `Forbidden word detected in catalog data: ${word}`);
   }
 });
 
+test('zero hardcoded AED price literals exist in src/pages TSX files', () => {
+  const pagesDir = path.resolve(import.meta.dirname, '..', 'pages');
+  const files = fs.readdirSync(pagesDir).filter((f) => f.endsWith('.tsx'));
+  for (const file of files) {
+    const content = fs.readFileSync(path.join(pagesDir, file), 'utf8');
+    // Match hardcoded Arabic AED literals like "189 د.إ" or "8,900 د.إ"
+    const matches = content.match(/\d[\d,]*\s*د\.إ/g) ?? [];
+    assert.equal(
+      matches.length,
+      0,
+      `Hardcoded AED price literal found in src/pages/${file}: ${matches.join(', ')}`
+    );
+  }
+});
+
 test('calculateCorporateQuote computes indicative ranges and bespoke threshold', () => {
+  const deskShape = PACKAGES.quote_shapes[0];
+  const apexShape = PACKAGES.quote_shapes[1];
   const q25 = calculateCorporateQuote({
     quantity: 25,
-    basePerPieceAed: 356,
+    basePerPieceAed: apexShape.basePerPiece,
     brandedPackaging: false,
   });
   assert.equal(q25.isBespoke, false);
@@ -97,7 +145,7 @@ test('calculateCorporateQuote computes indicative ranges and bespoke threshold',
 
   const q100Branded = calculateCorporateQuote({
     quantity: 100,
-    basePerPieceAed: 290,
+    basePerPieceAed: deskShape.basePerPiece,
     brandedPackaging: true,
   });
   assert.equal(q100Branded.isBespoke, false);
@@ -106,7 +154,7 @@ test('calculateCorporateQuote computes indicative ranges and bespoke threshold',
 
   const q300 = calculateCorporateQuote({
     quantity: 300,
-    basePerPieceAed: 290,
+    basePerPieceAed: deskShape.basePerPiece,
     brandedPackaging: false,
   });
   assert.equal(q300.isBespoke, true);

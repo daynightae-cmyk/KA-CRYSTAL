@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Copy, Download, Mail, RotateCcw, Upload } from 'lucide-react';
+import { CopyIcon, DownloadIcon, MailIcon, RotateCcwIcon, UploadIcon } from '../components/Icons';
 import { PACKAGES, PRODUCTS, resolveSceneAsset } from '../data/siteData';
 import {
   CrystalShape,
@@ -10,7 +10,8 @@ import {
 } from '../utils/logic';
 import { useAppRouter } from '../components/AppRouterContext';
 import { CrystalViewport3D } from '../components/CrystalViewport3D';
-import { studioShapeToModelId } from '../three/crystalModels';
+import { studioShapeToModelId } from '../three/crystalModelSpecs';
+import { usePageMeta } from '../seo/usePageMeta';
 
 interface StudioSettings {
   shape: CrystalShape;
@@ -98,6 +99,21 @@ function createShapePath(shape: CrystalShape, x: number, y: number, w: number, h
 }
 
 export const StudioPage: React.FC = () => {
+  usePageMeta({
+    title: 'استوديو التخصيص المباشر 3D | KA CRYSTAL',
+    description:
+      'ارفع صورتك على جهازك، اختر شكل الكريستال، اضبط القص والعمق وحرارة الإضاءة، وشاهد المعاينة ثلاثية الأبعاد فورًا قبل الطلب.',
+    path: '/studio/',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: 'https://kacrystal.com/' },
+        { '@type': 'ListItem', position: 2, name: 'الاستوديو', item: 'https://kacrystal.com/studio/' },
+      ],
+    },
+  });
+
   const { search } = useAppRouter();
   const params = new URLSearchParams(search);
   const productSlug = params.get('p');
@@ -566,7 +582,7 @@ export const StudioPage: React.FC = () => {
                 إثبات الطباعة 2D
               </button>
             </div>
-            <span className="text-xs text-[#E8EDF2]/55">
+            <span className="text-xs text-[#E8EDF2]/65">
               {renderMode === '3d' ? 'نقش نقطي ثلاثي الأبعاد حي' : 'إثبات الإرسال الدقيق (1200×1200 PNG)'}
             </span>
           </div>
@@ -660,7 +676,7 @@ export const StudioPage: React.FC = () => {
               onClick={() => setSettings(DEFAULT_SETTINGS)}
               className="inline-flex items-center gap-1.5 text-[#C8A96A] hover:text-[#F1DCA8] cursor-pointer bg-transparent border-none p-1"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <RotateCcwIcon className="w-3.5 h-3.5" />
               <span>إعادة ضبط</span>
             </button>
           </div>
@@ -678,7 +694,7 @@ export const StudioPage: React.FC = () => {
                 <span className="font-en-label text-xs text-[#C8A96A] ml-2">01</span>
                 ارفع صورتك
               </h2>
-              <span className="text-[11px] text-[#E8EDF2]/50">JPG · PNG · WebP</span>
+              <span className="text-[11px] text-[#E8EDF2]/65">JPG · PNG · WebP</span>
             </div>
 
             <label
@@ -707,11 +723,11 @@ export const StudioPage: React.FC = () => {
                 className="sr-only"
                 onChange={(e) => handleFile(e.target.files?.[0] ?? null)}
               />
-              <Upload className="w-5 h-5 text-[#C8A96A] mx-auto mb-2" strokeWidth={1.5} />
+              <UploadIcon className="w-5 h-5 text-[#C8A96A] mx-auto mb-2" strokeWidth={1.5} />
               <p className="text-sm text-[#F7F2E8] m-0">
                 اسحب صورتك هنا — أو اضغط للاختيار
               </p>
-              <p id="upload-rules" className="text-[11px] text-[#E8EDF2]/55 mt-1 mb-0">
+              <p id="upload-rules" className="text-[11px] text-[#E8EDF2]/65 mt-1 mb-0">
                 JPG · PNG · WebP — حتى 15 ميجابايت · الحد الأدنى 800×800 بكسل
               </p>
             </label>
@@ -940,7 +956,7 @@ export const StudioPage: React.FC = () => {
                   <label htmlFor="studio-msg" className="text-[#E8EDF2]/70">
                     رسالة قصيرة (اختياري)
                   </label>
-                  <span className="num-tabular text-[#E8EDF2]/45">
+                  <span className="num-tabular text-[#E8EDF2]/65">
                     {settings.message.length}/60
                   </span>
                 </div>
@@ -998,7 +1014,7 @@ export const StudioPage: React.FC = () => {
                 onClick={handleDownloadProof}
                 className="btn btn--ghost flex-1"
               >
-                <Download className="w-4 h-4" />
+                <DownloadIcon className="w-4 h-4" />
                 <span>تنزيل المعاينة</span>
               </button>
 
@@ -1016,13 +1032,13 @@ export const StudioPage: React.FC = () => {
                   !hasPhoto ? 'opacity-40 pointer-events-none' : ''
                 }`}
               >
-                <Mail className="w-4 h-4" />
+                <MailIcon className="w-4 h-4" />
                 <span>أرسل الطلب بالبريد</span>
               </a>
             </div>
 
             {!hasPhoto && (
-              <p className="text-xs text-[#E8EDF2]/50 m-0">
+              <p className="text-xs text-[#E8EDF2]/65 m-0">
                 يُفعَّل التنزيل وإعداد الطلب بعد رفع صورتك.
               </p>
             )}
@@ -1044,7 +1060,7 @@ export const StudioPage: React.FC = () => {
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={handleCopyDetails} className="btn btn--ghost btn--sm">
-                    <Copy className="w-3.5 h-3.5" />
+                    <CopyIcon className="w-3.5 h-3.5" />
                     <span>نسخ التفاصيل</span>
                   </button>
                   <a href={orderDraft.href} className="btn btn--text text-xs">

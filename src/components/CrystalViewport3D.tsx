@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   CRYSTAL_MODEL_SPECS,
   CrystalModelId,
-} from '../three/crystalModels';
+} from '../three/crystalModelSpecs';
 import type { CrystalController } from '../three/crystalScene';
 
 export interface CrystalViewport3DProps {

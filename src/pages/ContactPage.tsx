@@ -1,9 +1,24 @@
 import React, { useState } from 'react';
-import { Copy, Mail } from 'lucide-react';
+import { CopyIcon, MailIcon } from '../components/Icons';
 import { PACKAGES, PRODUCTS } from '../data/siteData';
 import { ValidationErrors, buildGeneralMailto, validateLeadForm } from '../utils/logic';
+import { usePageMeta } from '../seo/usePageMeta';
 
 export const ContactPage: React.FC = () => {
+  usePageMeta({
+    title: 'تواصل معنا — حوار مباشر | KA CRYSTAL',
+    description:
+      'تواصل مباشرة مع فريق KA CRYSTAL عبر البريد الإلكتروني admin@kacrystal.com أو جهّز مسودة رسالتك فورًا.',
+    path: '/contact/',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: 'https://kacrystal.com/' },
+        { '@type': 'ListItem', position: 2, name: 'تواصل', item: 'https://kacrystal.com/contact/' },
+      ],
+    },
+  });
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -72,7 +87,7 @@ export const ContactPage: React.FC = () => {
           </div>
 
           <div className="border-y border-[rgba(200,169,106,0.2)] py-6 space-y-3">
-            <span className="text-xs text-[#E8EDF2]/55 block">البريد المباشر</span>
+            <span className="text-xs text-[#E8EDF2]/65 block">البريد المباشر</span>
             <a
               href="mailto:admin@kacrystal.com"
               className="font-en-label text-xl md:text-2xl text-[#F1DCA8] hover:text-[#C8A96A] underline underline-offset-8 decoration-[rgba(200,169,106,0.4)] transition-colors"
@@ -201,7 +216,7 @@ export const ContactPage: React.FC = () => {
                 <label htmlFor="c-msg" className="text-[#E8EDF2]/80">
                   رسالتك *
                 </label>
-                <span className="num-tabular text-[#E8EDF2]/45">{message.length}/1200</span>
+                <span className="num-tabular text-[#E8EDF2]/65">{message.length}/1200</span>
               </div>
               <textarea
                 id="c-msg"
@@ -222,7 +237,7 @@ export const ContactPage: React.FC = () => {
             </div>
 
             <button type="submit" className="btn btn--primary">
-              <Mail className="w-4 h-4" />
+              <MailIcon className="w-4 h-4" />
               <span>جهّز الرسالة</span>
             </button>
 
@@ -236,7 +251,7 @@ export const ContactPage: React.FC = () => {
                     فتح البريد
                   </a>
                   <button type="button" onClick={handleCopy} className="btn btn--ghost btn--sm">
-                    <Copy className="w-3.5 h-3.5" />
+                    <CopyIcon className="w-3.5 h-3.5" />
                     <span>نسخ النص</span>
                   </button>
                 </div>

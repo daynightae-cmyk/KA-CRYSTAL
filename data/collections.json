@@ -36,7 +36,7 @@
     "hero_image": "assets/products/crystal-block-130/a.webp",
     "crop": "center",
     "accent": "#E8EDF2",
-    "from_aed": 299
+    "from_aed": 349
   },
   {
     "id": "heart",
@@ -62,7 +62,7 @@
     "hero_image": "assets/products/led-crystal-facet-130/a.webp",
     "crop": "center",
     "accent": "#C8A96A",
-    "from_aed": 699
+    "from_aed": 849
   },
   {
     "id": "corporate",
@@ -75,6 +75,6 @@
     "hero_image": "assets/products/corporate-award-apex/a.webp",
     "crop": "center",
     "accent": "#0E3B2E",
-    "from_aed": 349
+    "from_aed": 399
   }
 ]

@@ -94,8 +94,24 @@ if (missingFiles.length > 0) {
   throw new Error(`Missing or empty baked product WebPs:\n${missingFiles.join('\n')}`);
 }
 
-// 4. Deterministic Sitemap Generation (sorted URLs, static schema, no changing clock)
-const domain = site.domain?.startsWith('http') ? site.domain : `https://${site.domain || 'kacrystal.com'}`;
+const COLLECTIONS_DATA = collections;
+for (const c of COLLECTIONS_DATA) {
+  const group = products.filter((p) => p.collection === c.id);
+  const minPrice = Math.min(...group.map((p) => p.price_aed));
+  if (c.from_aed !== minPrice) {
+    throw new Error(`Collection ${c.id} from_aed (${c.from_aed}) !== min product price (${minPrice})`);
+  }
+}
+
+// 4. Deterministic Sitemap Generation (sorted URLs, deterministic lastmod from data mtimes)
+const domain = site.brand?.domain?.startsWith('http')
+  ? site.brand.domain
+  : `https://${site.brand?.domain?.toLowerCase() || 'kacrystal.com'}`;
+const dataMtimes = ['site.json', 'collections.json', 'products.json', 'addons.json', 'packages.json']
+  .filter((f) => fs.existsSync(path.join(DATA_DIR, f)))
+  .map((f) => fs.statSync(path.join(DATA_DIR, f)).mtimeMs);
+const lastmod = new Date(Math.max(...dataMtimes)).toISOString().slice(0, 10);
+
 const staticRoutes = [
   '/',
   '/collections/',
@@ -106,6 +122,10 @@ const staticRoutes = [
   '/craft/',
   '/about/',
   '/contact/',
+  '/faq/',
+  '/privacy/',
+  '/terms/',
+  '/returns/',
 ].sort();
 
 const xmlEscape = (str) =>
@@ -115,7 +135,8 @@ const sitemapXml = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
   ...staticRoutes.map(
-    (route) => `  <url>\n    <loc>${xmlEscape(`${domain}${route}`)}</loc>\n  </url>`
+    (route) =>
+      `  <url>\n    <loc>${xmlEscape(`${domain}${route}`)}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`
   ),
   '</urlset>',
   '',
@@ -124,7 +145,7 @@ const sitemapXml = [
 fs.writeFileSync(path.join(PUBLIC_DIR, 'sitemap.xml'), sitemapXml, 'utf8');
 
 console.log(`Validated ${collections.length} collections, ${products.length} products, ${addons.length} add-ons.`);
-console.log(`Verified 76 WebP files in public/assets/products/ and wrote ${staticRoutes.length} URLs to public/sitemap.xml.`);
+console.log(`Verified 76 WebP files in public/assets/products/ and wrote ${staticRoutes.length} URLs (lastmod ${lastmod}) to public/sitemap.xml.`);
 console.table(
   collections.map((c) => {
     const group = products.filter((p) => p.collection === c.id);

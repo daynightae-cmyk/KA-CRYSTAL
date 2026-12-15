@@ -19,6 +19,7 @@ import {
 import { AppLink, useAppRouter } from '../components/AppRouterContext';
 import { SampleRotator } from '../components/SampleRotator';
 import { MultiAngleCard } from '../components/MultiAngleCard';
+import { usePageMeta } from '../seo/usePageMeta';
 
 const SIZE_COMPARATOR_BLOCKS = [50, 100, 130, 150];
 
@@ -31,6 +32,33 @@ export const StorePage: React.FC = () => {
   const validCollection: CollectionId | 'all' = COLLECTIONS.some((c) => c.id === rawC)
     ? (rawC as CollectionId)
     : 'all';
+  const activeCollectionMeta = COLLECTIONS.find((c) => c.id === validCollection);
+
+  usePageMeta({
+    title: activeCollectionMeta
+      ? `${activeCollectionMeta.name_ar} | متجر KA CRYSTAL`
+      : 'المتجر — كل الأشكال والمجموعات | KA CRYSTAL',
+    description: activeCollectionMeta
+      ? `${activeCollectionMeta.name_ar}: ${activeCollectionMeta.meaning_ar} — ابتداءً من ${activeCollectionMeta.from_aed} د.إ (إرشادي).`
+      : 'استعرض 17 قطعة كريستال بصري في 6 مجموعات بأسعار إرشادية واضحة، مع عارض 8 زوايا ومقارنة المقاسات.',
+    path: validCollection === 'all' ? '/collections/' : `/collections/?c=${validCollection}`,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: 'https://kacrystal.com/' },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: activeCollectionMeta ? activeCollectionMeta.name_ar : 'المتجر',
+          item:
+            validCollection === 'all'
+              ? 'https://kacrystal.com/collections/'
+              : `https://kacrystal.com/collections/?c=${validCollection}`,
+        },
+      ],
+    },
+  });
 
   const [selectedSizeMm, setSelectedSizeMm] = useState<number>(100);
 
@@ -122,7 +150,7 @@ export const StorePage: React.FC = () => {
                 <h2 className="font-ar-display text-3xl md:text-4xl text-[#F7F2E8] m-0">
                   {sampleProduct.name_ar}
                 </h2>
-                <p className="font-en-label text-xs tracking-[0.12em] text-[#E8EDF2]/55 m-0">
+                <p className="font-en-label text-xs tracking-[0.12em] text-[#E8EDF2]/65 m-0">
                   {sampleProduct.size}
                 </p>
               </div>
@@ -133,7 +161,7 @@ export const StorePage: React.FC = () => {
                   {sampleProduct.price_aed.toLocaleString('en-US')}
                 </span>
                 <span className="text-base text-[#C8A96A]">د.إ</span>
-                <sup className="text-[11px] text-[#E8EDF2]/45">إرشادي</sup>
+                <sup className="text-[11px] text-[#E8EDF2]/65">إرشادي</sup>
               </div>
 
               <ul className="space-y-2.5 text-sm text-[#E8EDF2]/80 list-none p-0 m-0 border-y border-[rgba(232,237,242,0.08)] py-4">
@@ -158,7 +186,7 @@ export const StorePage: React.FC = () => {
                 </a>
               </div>
 
-              <p className="text-xs text-[#E8EDF2]/50 m-0">
+              <p className="text-xs text-[#E8EDF2]/65 m-0">
                 الصور من القطعة نفسها… الإضاءة والزوايا ثابتة.
               </p>
             </div>
@@ -210,7 +238,7 @@ export const StorePage: React.FC = () => {
                     </div>
 
                     <div className="flex items-center gap-6 shrink-0 text-sm">
-                      <span className="text-[#E8EDF2]/55">{pieceCount} قطع</span>
+                      <span className="text-[#E8EDF2]/65">{pieceCount} قطع</span>
                       <span className="text-[#C8A96A]">
                         من <span className="num-tabular">{col.from_aed.toLocaleString('en-US')}</span> د.إ
                       </span>
@@ -353,7 +381,7 @@ export const StorePage: React.FC = () => {
                     className="text-sm text-[#F1DCA8]"
                   >
                     من <span className="num-tabular">{selectedBlockPrice.toLocaleString('en-US')}</span> د.إ{' '}
-                    <sup className="text-[10px] text-[#E8EDF2]/45">إرشادي</sup>
+                    <sup className="text-[10px] text-[#E8EDF2]/65">إرشادي</sup>
                   </span>
                 )}
               </div>
@@ -383,7 +411,7 @@ export const StorePage: React.FC = () => {
                 className="w-full accent-[#C8A96A]"
               />
             </div>
-            <p className="text-xs text-[#E8EDF2]/45 m-0">
+            <p className="text-xs text-[#E8EDF2]/65 m-0">
               المقاسات تقريبية ±2 مم. القطعة تصل مع قاعدة مناسبة لحجمها.
             </p>
           </div>
@@ -407,7 +435,7 @@ export const StorePage: React.FC = () => {
                   <text
                     x="60"
                     y="192"
-                    fill="rgba(232,237,242,0.55)"
+                    fill="rgba(232,237,242,0.72)"
                     fontSize="11"
                     textAnchor="middle"
                     fontFamily="Inter, sans-serif"
@@ -440,7 +468,7 @@ export const StorePage: React.FC = () => {
                       <text
                         x={xOffsets[idx] + pxSize / 2}
                         y={220}
-                        fill={active ? '#F1DCA8' : 'rgba(232,237,242,0.55)'}
+                        fill={active ? '#F1DCA8' : 'rgba(232,237,242,0.72)'}
                         fontSize="12"
                         textAnchor="middle"
                         fontFamily="Inter, sans-serif"
@@ -505,10 +533,10 @@ export const StorePage: React.FC = () => {
                     <div className="flex items-baseline justify-between gap-3">
                       <p className="text-sm text-[#C8A96A] m-0">
                         من <span className="num-tabular">{item.price_aed.toLocaleString('en-US')}</span> د.إ{' '}
-                        <sup className="text-[10px] text-[#E8EDF2]/45">إرشادي</sup>
+                        <sup className="text-[10px] text-[#E8EDF2]/65">إرشادي</sup>
                       </p>
                       {rotatingAddon && (
-                        <span className="text-[11px] text-[#E8EDF2]/55">
+                        <span className="text-[11px] text-[#E8EDF2]/65">
                           + <span className="num-tabular">{rotatingAddon.price_aed}</span> د.إ قاعدة دوّارة
                         </span>
                       )}
@@ -553,13 +581,20 @@ export const StorePage: React.FC = () => {
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-6 text-xs text-[#E8EDF2]/55">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2 text-xs text-[#E8EDF2]/65">
             {DUPLICATE_LADDER.map((tier) => (
-              <span key={tier.copies} className="inline-flex items-center gap-2">
-                <span className="w-2 h-[1px] bg-[#C8A96A]" aria-hidden="true" />
-                <strong className="text-[#F1DCA8] font-medium">{tier.copies}:</strong>
-                <span>{tier.note_ar}</span>
-              </span>
+              <div
+                key={tier.copies}
+                className="border border-[rgba(200,169,106,0.16)] bg-[#050506]/60 px-4 py-3 rounded-[2px] space-y-1"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <strong className="text-[#F1DCA8] font-medium">{tier.copies}</strong>
+                  {tier.discount && (
+                    <span className="font-en-label text-[#C8A96A]">−{tier.discount}</span>
+                  )}
+                </div>
+                <p className="text-[11px] text-[#E8EDF2]/60 m-0 leading-relaxed">{tier.note_ar}</p>
+              </div>
             ))}
           </div>
         </div>

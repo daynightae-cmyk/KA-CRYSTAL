@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Upload } from 'lucide-react';
+import React, { Suspense, lazy, useState } from 'react';
+import { UploadIcon } from '../components/Icons';
 import {
   COLLECTIONS,
   PRODUCTS,
@@ -8,9 +8,20 @@ import {
 } from '../data/siteData';
 import { AppLink, useAppRouter } from '../components/AppRouterContext';
 import { SplashIntro } from '../components/SplashIntro';
-import { CrystalViewport3D } from '../components/CrystalViewport3D';
+import { usePageMeta } from '../seo/usePageMeta';
+
+const CrystalViewport3D = lazy(() =>
+  import('../components/CrystalViewport3D').then((m) => ({ default: m.CrystalViewport3D }))
+);
 
 export const HomePage: React.FC = () => {
+  usePageMeta({
+    title: 'KA CRYSTAL — ذكرياتٌ محفورةٌ في الضوء',
+    description:
+      'دار هدايا فاخرة في الإمارات متخصصة في نقش صور العائلة ثلاثية الأبعاد داخل الكريستال البصري. المتجر، استوديو التخصيص المباشر، وهدايا الشركات.',
+    path: '/',
+  });
+
   const { navigate } = useAppRouter();
   const [hoveredCollection, setHoveredCollection] = useState<string | null>(null);
   const [isDraggingOver, setIsDraggingOver] = useState(false);
@@ -91,7 +102,7 @@ export const HomePage: React.FC = () => {
 
         {/* Bottom-left plate number & animated 1px gold scroll cue */}
         <div className="absolute bottom-7 left-8 md:left-16 z-10 flex items-center gap-4">
-          <span className="text-[11px] text-[#E8EDF2]/50 flex items-center gap-1.5">
+          <span className="text-[11px] text-[#E8EDF2]/65 flex items-center gap-1.5">
             <span className="font-en-label tracking-[0.16em]">01</span>
             <span aria-hidden="true">—</span>
             <span>الضوء</span>
@@ -135,7 +146,7 @@ export const HomePage: React.FC = () => {
             WE DON&apos;T SELL CRYSTAL. WE PRESERVE MOMENTS.
           </p>
         </div>
-        <span className="absolute top-8 left-8 md:left-16 text-[11px] text-[#E8EDF2]/40 flex items-center gap-1.5">
+        <span className="absolute top-8 left-8 md:left-16 text-[11px] text-[#E8EDF2]/65 flex items-center gap-1.5">
           <span className="font-en-label tracking-[0.16em]">02</span>
           <span aria-hidden="true">—</span>
           <span>الوعد</span>
@@ -246,19 +257,25 @@ export const HomePage: React.FC = () => {
         <div className="ka-container relative z-10 py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 lg:order-2 flex justify-center">
             {heroViewMode === '3d' ? (
-              <div className="w-full max-w-[440px]">
-                <CrystalViewport3D
-                  modelId="faceted"
-                  withLedBase={true}
-                  lightOn={true}
-                  kelvin={3200}
-                  intensity={80}
-                  showCalibrationLattice={true}
-                  posterSrc={resolveSceneAsset(heroPiece.image)}
-                  posterAlt="معاينة ثلاثية الأبعاد للقطعة البطلة"
-                  testId="hero-piece-3d"
-                />
-              </div>
+              <Suspense
+                fallback={
+                  <div className="w-full max-w-[440px] aspect-square border border-[rgba(200,169,106,0.2)] rounded-[4px] bg-[#0b0b0d]" />
+                }
+              >
+                <div className="w-full max-w-[440px]">
+                  <CrystalViewport3D
+                    modelId="faceted"
+                    withLedBase={true}
+                    lightOn={true}
+                    kelvin={3200}
+                    intensity={80}
+                    showCalibrationLattice={true}
+                    posterSrc={resolveSceneAsset(heroPiece.image)}
+                    posterAlt="معاينة ثلاثية الأبعاد للقطعة البطلة"
+                    testId="hero-piece-3d"
+                  />
+                </div>
+              </Suspense>
             ) : null}
           </div>
 
@@ -295,7 +312,7 @@ export const HomePage: React.FC = () => {
                 {heroPiece.price_aed.toLocaleString('en-US')}
               </span>
               <span className="text-sm text-[#C8A96A]">د.إ</span>
-              <sup className="text-[10px] text-[#E8EDF2]/45 mr-1">سعر إرشادي</sup>
+              <sup className="text-[10px] text-[#E8EDF2]/65 mr-1">سعر إرشادي</sup>
             </div>
 
             <div className="flex flex-wrap items-center gap-4">
@@ -439,11 +456,11 @@ export const HomePage: React.FC = () => {
                 className="sr-only"
                 onChange={(e) => handleTeaserFile(e.target.files?.[0] ?? null)}
               />
-              <Upload className="w-7 h-7 text-[#C8A96A] mx-auto mb-4" strokeWidth={1.5} />
+              <UploadIcon className="w-7 h-7 text-[#C8A96A] mx-auto mb-4" strokeWidth={1.5} />
               <p className="text-base md:text-lg text-[#F7F2E8] mb-2">
                 اسحب صورتك هنا — أو اضغط للاختيار
               </p>
-              <p className="text-xs text-[#E8EDF2]/60 m-0">تبقى الصورة على جهازك.</p>
+              <p className="text-xs text-[#E8EDF2]/65 m-0">تبقى الصورة على جهازك.</p>
             </label>
           </div>
 
@@ -672,7 +689,7 @@ export const HomePage: React.FC = () => {
             <AppLink to="/studio/" className="btn btn--primary">
               ابدأ الآن
             </AppLink>
-            <span className="font-en-label text-xs tracking-[0.22em] text-[#E8EDF2]/50">
+            <span className="font-en-label text-xs tracking-[0.22em] text-[#E8EDF2]/65">
               Kacrystal.com
             </span>
           </div>
