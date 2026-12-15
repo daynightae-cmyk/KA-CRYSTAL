@@ -1,0 +1,61 @@
+{
+  "brand": {
+    "name_en": "KA CRYSTAL",
+    "name_ar": "كيه إيه كريستال",
+    "tagline_en": "Memories. Set in Light.",
+    "tagline_ar": "ذكرياتٌ محفورةٌ في الضوء.",
+    "promise_ar": "نحن لا نبيع الكريستال… نمنح اللحظات عمرًا أطول.",
+    "promise_en": "We don't sell crystal. We preserve moments.",
+    "domain": "Kacrystal.com",
+    "market": "United Arab Emirates",
+    "manager_partner": "Ahmed Al Hamidi",
+    "currency": "AED",
+    "currency_ar": "درهم",
+    "vat_note_ar": "الأسعار إرشادية وغير شاملة ضريبة القيمة المضافة 5٪",
+    "vat_note_en": "Indicative prices, excluding 5% VAT"
+  },
+  "contact": {
+    "email": "admin@kacrystal.com",
+    "email_status": "confirmed-by-owner",
+    "phone": null,
+    "phone_status": "pending-owner",
+    "whatsapp": null,
+    "whatsapp_status": "pending-owner",
+    "address_ar": null,
+    "hours_ar": "الأحد – الخميس · 9:00 – 18:00 (بتوقيت الإمارات)",
+    "hours_status": "indicative",
+    "response_note_ar": "نرد على كل طلب خلال يوم عمل واحد."
+  },
+  "links": {
+    "instagram": null,
+    "tiktok": null,
+    "github": "https://github.com/daynightae-cmyk/kacrystal"
+  },
+  "locale": {
+    "primary": "ar",
+    "dir": "rtl",
+    "secondary": "en",
+    "secondary_mode": "inline-accent",
+    "note": "v1 عربي أولًا (RTL) مع أسطر إنجليزية قصيرة. النسخة الإنجليزية الكاملة = مهمة P1-L."
+  },
+  "nav": [
+    { "id": "store", "ar": "المتجر", "en": "Store", "href": "/collections/" },
+    { "id": "studio", "ar": "الاستوديو", "en": "Studio", "href": "/studio/" },
+    { "id": "corporate", "ar": "للشركات", "en": "Corporate", "href": "/corporate/" },
+    { "id": "craft", "ar": "الحرفة", "en": "Craft", "href": "/craft/" },
+    { "id": "about", "ar": "العلامة", "en": "House", "href": "/about/" },
+    { "id": "contact", "ar": "تواصل", "en": "Contact", "href": "/contact/" }
+  ],
+  "nav_cta": { "ar": "ابدأ ذكراك", "en": "Begin your memory", "href": "/studio/" },
+  "footer": {
+    "line_ar": "KA CRYSTAL · ذكرياتٌ محفورةٌ في الضوء",
+    "columns": [
+      { "title_ar": "المتجر", "links": ["/collections/", "/collections/led/", "/collections/corporate/"] },
+      { "title_ar": "الخدمات", "links": ["/studio/", "/corporate/", "/craft/"] },
+      { "title_ar": "العلامة", "links": ["/about/", "/contact/", "/faq/"] }
+    ],
+    "legal_ar": ["سياسة الخصوصية", "الشروط", "سياسة الاستبدال"],
+    "legal_status": "placeholder-pages (P1)"
+  },
+  "analytics": { "provider": null, "note": "لا تُضاف أدوات تتبع قبل موافقة المالك" }
+}

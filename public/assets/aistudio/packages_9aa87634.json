@@ -1,0 +1,86 @@
+{
+  "_meta": {
+    "status": "indicative-pricing",
+    "note": "باقات الشركات إرشادية. تُحسب نهائيًا حسب العدد والشكل والتغليف. المالك يعتمد الأرقام قبل النشر.",
+    "vat_note_ar": "غير شاملة 5٪ ضريبة قيمة مضافة."
+  },
+  "tiers": [
+    {
+      "id": "essential",
+      "name_ar": "الأساسية",
+      "name_en": "Essential",
+      "for_ar": "فِرق صغيرة، جوائز داخلية، هدايا موظفين.",
+      "pieces": "25 – 50 قطعة",
+      "from_aed": 8900,
+      "per_piece_aed": 356,
+      "includes_ar": [
+        "شكل واحد لكل الطلب",
+        "نقش اسم لكل قطعة",
+        "تغليف أسود قياسي",
+        "تسليم على دفعة واحدة"
+      ],
+      "includes_en": [
+        "One shape for the whole order",
+        "Per-piece name engraving",
+        "Standard black packaging",
+        "Single delivery"
+      ],
+      "accent": "#E8EDF2"
+    },
+    {
+      "id": "signature",
+      "name_ar": "التوقيع",
+      "name_en": "Signature",
+      "for_ar": "شركات، فنادق، مناسبات، تسليم عقارات.",
+      "pieces": "100 – 250 قطعة",
+      "from_aed": 29000,
+      "per_piece_aed": 290,
+      "includes_ar": [
+        "شكلان أو ثلاثة",
+        "نقش شعار الشركة",
+        "تغليف بهوية الشركة",
+        "مدير حساب مخصص",
+        "تسليم على دفعات حسب الجدول"
+      ],
+      "includes_en": [
+        "Two or three shapes",
+        "Company mark engraving",
+        "Branded packaging",
+        "Dedicated account manager",
+        "Scheduled staggered delivery"
+      ],
+      "accent": "#C8A96A",
+      "featured": true
+    },
+    {
+      "id": "bespoke",
+      "name_ar": "تصميم خاص",
+      "name_en": "Bespoke",
+      "for_ar": "علامات فاخرة، حملات، جلسات إهداء كبرى.",
+      "pieces": "250+ قطعة أو مشروع خاص",
+      "from_aed": null,
+      "per_piece_aed": null,
+      "includes_ar": [
+        "تصميم شكل حصري للعلامة",
+        "مواد وتغليف مخصص",
+        "معاينة عيّنة قبل الإنتاج",
+        "خطة تسليم وتوزيع"
+      ],
+      "includes_en": [
+        "Exclusive shape design",
+        "Custom materials & packaging",
+        "Physical sample before production",
+        "Delivery & distribution plan"
+      ],
+      "accent": "#0E3B2E"
+    }
+  ],
+  "occasions": [
+    { "id": "employee", "ar": "إنجازات الموظفين" },
+    { "id": "client", "ar": "هدايا العملاء" },
+    { "id": "handover", "ar": "تسليم العقارات" },
+    { "id": "hotel", "ar": "الفنادق والأجنحة" },
+    { "id": "wedding", "ar": "الأعراس والمناسبات" },
+    { "id": "launch", "ar": "إطلاق منتج أو فرع" }
+  ]
+}

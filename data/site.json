@@ -1,0 +1,29 @@
+{
+  "brand": {
+    "name_en": "KA CRYSTAL",
+    "name_ar": "كيه إيه كريستال",
+    "tagline_en": "Memories. Set in Light.",
+    "tagline_ar": "ذكرياتٌ محفورةٌ في الضوء.",
+    "promise_ar": "نحن لا نبيع الكريستال… نمنح اللحظات عمرًا أطول.",
+    "promise_en": "We don't sell crystal. We preserve moments.",
+    "domain": "Kacrystal.com",
+    "market": "الإمارات العربية المتحدة",
+    "manager_partner": "Ahmed Al Hamidi",
+    "currency": "AED",
+    "currency_ar": "د.إ",
+    "vat_note_ar": "غير شاملة 5٪ ضريبة قيمة مضافة"
+  },
+  "contact": {
+    "email": "admin@kacrystal.com",
+    "response_note_ar": "نقرأ كل رسالة."
+  },
+  "nav": [
+    { "id": "store", "ar": "المتجر", "en": "Store", "href": "/collections/" },
+    { "id": "studio", "ar": "الاستوديو", "en": "Studio", "href": "/studio/" },
+    { "id": "corporate", "ar": "للشركات", "en": "Corporate", "href": "/corporate/" },
+    { "id": "craft", "ar": "الحرفة", "en": "Craft", "href": "/craft/" },
+    { "id": "about", "ar": "العلامة", "en": "House", "href": "/about/" },
+    { "id": "contact", "ar": "تواصل", "en": "Contact", "href": "/contact/" }
+  ],
+  "nav_cta": { "ar": "ابدأ ذكراك", "en": "Begin your memory", "href": "/studio/" }
+}

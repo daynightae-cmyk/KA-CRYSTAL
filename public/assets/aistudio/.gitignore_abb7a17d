@@ -1,0 +1,35 @@
+# OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Node
+node_modules/
+npm-debug.log*
+package-lock.json.bak
+
+# Local tooling / evidence overflow
+.artifacts-*/
+playwright-report/
+test-results/
+.lighthouseci/
+
+# Temp
+*.tmp
+*.log
+_tmp/
+_refs_tmp/
+
+# Secrets (never commit)
+.env
+.env.*
+*.pem
+*.key
+secrets.json
+
+# Large regenerable exports
+*.rar
+*.zip
+
+# Generated image derivatives are committed (they are the site's payload),
+# but keep the originals too. Do not ignore assets/.

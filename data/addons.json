@@ -1,0 +1,61 @@
+{
+  "_meta": {
+    "currency": "AED",
+    "status": "indicative-addons",
+    "note": "الإضافات تُختار عند اعتماد الطلب. لا سلة ولا دفع على الموقع."
+  },
+  "items": [
+    {
+      "id": "led-rotating-base",
+      "name_ar": "قاعدة دوّارة مضيئة",
+      "name_en": "Rotating LED Base",
+      "desc_ar": "قاعدة معدنية دائرية بإضاءة 3200K هادئة ودوران صامت يبرز تفاصيل النقش.",
+      "price_aed": 220,
+      "collections": ["blocks", "heart", "led", "corporate"]
+    },
+    {
+      "id": "luxury-wood-base",
+      "name_ar": "قاعدة خشب فاخرة",
+      "name_en": "Luxury Walnut Wood Base",
+      "desc_ar": "خشب جوز داكن مصقول بحافة نحاسية مطفأة وإضاءة دافئة مدمجة.",
+      "price_aed": 250,
+      "collections": ["blocks", "heart", "led", "corporate"]
+    },
+    {
+      "id": "text-engraving",
+      "name_ar": "نقش نص إضافي",
+      "name_en": "Additional Text Engraving",
+      "desc_ar": "اسم، تاريخ، أو إهداء قصير يُحفر بالليزر أسفل الصورة داخل الكريستال.",
+      "price_aed": 37,
+      "collections": ["car", "key", "blocks", "heart", "led", "corporate"]
+    },
+    {
+      "id": "digital-proof",
+      "name_ar": "معاينة رقمية مخصّصة",
+      "name_en": "Bespoke Digital Proof",
+      "desc_ar": "مراجعة يدوية من مصمم الاستوديو لقص الخلفية وتوزيع العمق قبل الحفر.",
+      "price_aed": 37,
+      "collections": ["car", "key", "blocks", "heart", "led", "corporate"]
+    },
+    {
+      "id": "metal-gift-card",
+      "name_ar": "بطاقة إهداء معدنية",
+      "name_en": "Brushed Metal Gift Card",
+      "desc_ar": "بطاقة شامبانيا محفورة برسالتك داخل علبة توقيع الدار مع شريط حريري.",
+      "price_aed": 92,
+      "collections": ["car", "key", "blocks", "heart", "led", "corporate"]
+    },
+    {
+      "id": "dual-face-engraving",
+      "name_ar": "نقش مزدوج أو صورة ثانية",
+      "name_en": "Dual-Plane / Second Portrait",
+      "desc_ar": "طبقة عمق ثانية أو لقطة إضافية في القطع السميكة (100 مم فأعلى).",
+      "price_aed": 110,
+      "collections": ["car", "blocks", "led", "corporate"]
+    }
+  ],
+  "duplicate_ladder": [
+    { "copies": "2 – 4 نسخ", "note_ar": "تسعير خاص للنسخ المتطابقة في نفس الطلب عند الاعتماد." },
+    { "copies": "5 – 10 نسخ", "note_ar": "إعداد قالب ليزر موحّد يقلّل كلفة النسخة الواحدة." }
+  ]
+}

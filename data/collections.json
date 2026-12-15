@@ -1,0 +1,80 @@
+[
+  {
+    "id": "car",
+    "slug": "car",
+    "name_ar": "تعليقات السيارة",
+    "name_en": "Car Crystals",
+    "meaning_ar": "ذكرى تسافر معك.",
+    "meaning_en": "A memory that travels with you.",
+    "shape": "rect",
+    "hero_image": "assets/products/car-crystal-mini/a.webp",
+    "crop": "center",
+    "accent": "#C8A96A",
+    "from_aed": 189
+  },
+  {
+    "id": "key",
+    "slug": "key",
+    "name_ar": "ميداليات المفاتيح",
+    "name_en": "Keychain Crystals",
+    "meaning_ar": "احمل لحظتك أينما ذهبت.",
+    "meaning_en": "Carry your moment everywhere.",
+    "shape": "rounded",
+    "hero_image": "assets/products/keychain-crystal-mini/a.webp",
+    "crop": "center",
+    "accent": "#F1DCA8",
+    "from_aed": 149
+  },
+  {
+    "id": "blocks",
+    "slug": "blocks",
+    "name_ar": "المكعبات الكلاسيكية",
+    "name_en": "Classic Blocks",
+    "meaning_ar": "البيان الكلاسيكي الذي لا يخطئ.",
+    "meaning_en": "The classic statement.",
+    "shape": "rect",
+    "hero_image": "assets/products/crystal-block-130/a.webp",
+    "crop": "center",
+    "accent": "#E8EDF2",
+    "from_aed": 299
+  },
+  {
+    "id": "heart",
+    "slug": "heart",
+    "name_ar": "القلوب والأشكال",
+    "name_en": "Heart & Facets",
+    "meaning_ar": "للحب… بكل صوره.",
+    "meaning_en": "For love, in its many forms.",
+    "shape": "heart",
+    "hero_image": "assets/products/crystal-heart-80/a.webp",
+    "crop": "center",
+    "accent": "#7A1F2B",
+    "from_aed": 449
+  },
+  {
+    "id": "led",
+    "slug": "led",
+    "name_ar": "المضيئة LED",
+    "name_en": "LED Centerpieces",
+    "meaning_ar": "قلب المجلس… وضوء الحكاية.",
+    "meaning_en": "The heart of the room.",
+    "shape": "faceted",
+    "hero_image": "assets/products/led-crystal-facet-130/a.webp",
+    "crop": "center",
+    "accent": "#C8A96A",
+    "from_aed": 699
+  },
+  {
+    "id": "corporate",
+    "slug": "corporate",
+    "name_ar": "جوائز الشركات",
+    "name_en": "Corporate Awards",
+    "meaning_ar": "تقديرٌ… لا يزول.",
+    "meaning_en": "Recognition, made eternal.",
+    "shape": "faceted",
+    "hero_image": "assets/products/corporate-award-apex/a.webp",
+    "crop": "center",
+    "accent": "#0E3B2E",
+    "from_aed": 349
+  }
+]
