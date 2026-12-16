@@ -21,14 +21,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Node version is pinned in .nvmrc so local dev and CI run the same runtime.
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version-file: '.nvmrc'
           cache: 'npm'
 
+      # `npm ci` fails loudly when package-lock.json is missing or out of sync
+      # with package.json. This is the guard against the original CI failure
+      # ("Dependencies lock file is not found").
       - name: Install dependencies
         run: npm ci
+
+      - name: Verify self-hosted font assets
+        run: node tools/fetch-fonts.mjs --check
+
+      - name: Verify public asset paths
+        run: node tools/link-assets.mjs --check
 
       - name: Validate catalog & build sitemap
         run: node tools/build-catalog.mjs

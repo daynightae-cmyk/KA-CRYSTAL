@@ -38,15 +38,27 @@
 
 ## أوامر التشغيل والتحقق
 
+> مدير الحزم الرسمي: **npm** فقط (`package-lock.json`). إصدار Node مثبَّت في `.nvmrc` (`22`) ويطابقه CI عبر `node-version-file`.
+
 ```bash
-npm install         # تثبيت الاعتماديات بدون تعارضات (package-lock.json)
+nvm use             # اختيار Node 22 من .nvmrc (أو أي مدير إصدارات مكافئ)
+npm ci              # تثبيت نظيف ومطابق لـ package-lock.json
 npm run dev         # خادم التطوير المحلي على المنفذ 3000
 npm run typecheck   # فحص TypeScript (tsc --noEmit)
-npm run test        # اختبارات المنطق والبيانات (node:test)
+npm run test        # اختبارات المنطق والحراسة (node:test)
 npm run build       # بناء النسخة الإنتاجية داخل dist/
 npm run verify      # تشغيل typecheck + test + build معًا
-node tools/build-catalog.mjs  # التحقق من الكتالوج وتوليد sitemap.xml
+npm run verify:all  # fonts:check + assets:check + catalog + verify (نفس ترتيب CI)
+npm run catalog     # التحقق من الكتالوج وتوليد sitemap.xml
+npm run fonts:check # التأكد من وجود 14 ملف خط woff2
+npm run assets:check # التأكد من وجود أصول public/assets/{brand,scenes,textures}
 ```
+
+### استعادة الأصول المشتقة (اختياري)
+
+- `npm run fonts:fetch` يعيد تنزيل خطوط Google Fonts (Amiri, Tajawal, Inter, Cormorant) إلى `public/fonts/` بصيغة woff2.
+- `npm run assets:link` ينسخ الأصول العامة من `public/assets/aistudio/` (المصدر القانوني) إلى `public/assets/{brand,scenes,textures}/`.
+- كلا الأمرين يدعمان `--check` للتحقق دون كتابة.
 
 ## تحديث الأسعار أو الباقات
 
