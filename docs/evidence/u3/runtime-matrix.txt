@@ -1,0 +1,48 @@
+U3 runtime verification — 2026-12-17 — Vite dev http://127.0.0.1:3000
+
+[1] Product handoff → Studio (?p=crystal-heart-80&handoff=1)
+- banner: "القطعة المختارة: قلب كريستال 80 مم (80 × 70 × 40 mm) · SKU heart-80 · تم النقل من الصفحة السابقة"
+- product select value = crystal-heart-80; SKU = heart-80; shape pressed = "قلب"; preview mode = 3D
+- base options: studio-base-none:true, studio-base-led-rotating-base:false, studio-base-luxury-wood-base:false
+- add-ons listed for heart: text-engraving, digital-proof, metal-gift-card (no bases, no dual-plane)
+- initial total = 449 د.إ; approve button hidden (no photo); send link aria-disabled=true, no href
+
+[2] Pricing recalculation (heart-80 = 449)
+- select led-rotating-base (+220): unit 669 → total 669 د.إ
+- select text-engraving (+37) + metal-gift-card (+92): unit 798 → total 798 د.إ
+- copies 2: subtotal 1,596, discount 5% = −80, total 1,516 د.إ
+- copies 5: subtotal 3,990, discount 12% = −479, total 3,511 د.إ
+- copies 25: subtotal 19,950, discount 28% = −5,586, total 14,364 د.إ (ladder note shown)
+- copies 0 → clamped to 1, total 798 د.إ
+
+[3] Invalid uploads (role=alert messages, file never read/uploaded)
+- note.txt (text/plain): "هذا الملف ليس صورة مدعومة. جرّب JPG أو PNG أو WebP."
+- IMG_0001.HEIC (empty MIME): "صيغة HEIC غير مدعومة في المتصفح — صدّر الصورة كـ JPG أو PNG ثم ارفعها."
+- small.png 400×400: "الصورة صغيرة جدًا (400×400) — نحتاج 800×800 بكسل على الأقل."
+- fake.png (text bytes named .png): "لم نتمكن من قراءة الصورة. محتوى الملف لا يطابق صورة صالحة — جرّب صورة أخرى."
+
+[4] Valid upload (900×900 JPEG generated in-browser as File via DataTransfer)
+- photo loaded locally; note "الصورة: portrait-test.jpg — اسحب للتحريك أو استخدم الأسهم"; sr-only live status "تم تحميل الصورة portrait-test.jpg في المعاينة المحلية."
+- approve button appears; send still disabled (aria-disabled=true, no href)
+- click "أعتمد هذه المعاينة": [data-testid=studio-approved] visible; status "تم اعتماد المعاينة الرقمية."; send aria-disabled=false; href mailto includes SKU heart-80, "معتمدة من العميل", base, add-ons, copies, indicative total
+- change zoom 1 → 1.3: approval becomes stale ("تغيّرت الإعدادات بعد الاعتماد — أعد الاعتماد لتحديث الطلب."), approve button returns, send disabled again
+- re-approve: approved again; clicking send opens draft panel ("جهّزنا رسالتك — أكمل الإرسال من تطبيق البريد." + summary "قلب كريستال 80 مم · SKU heart-80 · 1 نسخة · الإجمالي الإرشادي 798 د.إ")
+
+[5] 2D proof canvas
+- "إثبات الطباعة 2D" → canvas visible 828×828, pixel sampling shows 351 non-background samples (image + crystal render), download proof enabled; label "إثبات المعاينة 2D (1200×1200 PNG)"
+
+[6] Product switching inside Studio (URL ?p= stays, picker wins)
+- switch to led-crystal-cube-100: SKU led-cube-100, shape becomes "متعدد الأوجه", bases = none (label "قاعدة LED المدمجة (ضمن القطعة)") + luxury-wood-base (no double-sale of LED base), add-ons now include dual-face-engraving; approval stale (settings changed), send disabled
+- luxury-wood-base (+250) + copies 5 on led-crystal-facet-130 (1,449): unit 1,828; subtotal 3,656; discount 5% = −183; total 3,473 د.إ
+
+[7] Final enriched flow (led-crystal-facet-130, 900×900 sample photo, luxury wood base, text-engraving + metal-gift-card, copies 2)
+- approve → approved=true, send aria-disabled=false, total 3,473 د.إ, 0 console errors
+- screenshots: docs/evidence/u3/studio-top.jpeg, docs/evidence/u3/studio-summary-approved.jpeg
+
+[8] Responsive (/studio/?p=crystal-heart-80&handoff=1, iframes)
+- widths 1920,1440,1280,1024,834,768,430,390,360,320 → 10/10: no horizontal overflow, product select inside viewport ≥44px, header search + menu triggers inside viewport, 0 unclipped offscreen elements
+- tap-target audit: reset button and name/phone/occasion inputs bumped to ≥44px after audit (min-h-[44px])
+
+[9] Unit tests
+- npm test: 47 pass / 0 fail (was 40; +6 studioPricing +1 mailto detail assertions)
+- npm run verify:all exit 0 (docs/evidence/u3/verify-all.txt)

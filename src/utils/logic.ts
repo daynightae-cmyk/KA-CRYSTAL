@@ -277,25 +277,54 @@ export function buildStudioOrderMailto(params: {
   shape: CrystalShape;
   productName?: string;
   productSize?: string;
+  productSku?: string;
+  baseLabel?: string;
+  addonLabels?: string[];
+  copies?: number;
+  totalAed?: number;
+  approved?: boolean;
   depth: number;
   zoom: number;
   kelvin: number;
   message: string;
 }): { href: string; bodyText: string } {
   const subject = `طلب تخصيص — ${params.productName || 'قطعة كريستال'} — KA CRYSTAL`;
-  const bodyText = [
+  const lines = [
     `الاسم: ${params.name?.trim() || '—'}`,
     `الجوال (اختياري): ${params.phone?.trim() || '—'}`,
     `المناسبة: ${params.occasion}`,
     `الشكل: ${SHAPE_LABELS[params.shape]}`,
     `المنتج: ${params.productName || 'لم يُحدد'}`,
     `المقاس: ${params.productSize || 'يُحدد مع الاستوديو'}`,
+  ];
+  if (params.productSku) lines.push(`الكود (SKU): ${params.productSku}`);
+  if (params.baseLabel) lines.push(`القاعدة: ${params.baseLabel}`);
+  if (params.addonLabels && params.addonLabels.length > 0) {
+    lines.push(`الإضافات: ${params.addonLabels.join('، ')}`);
+  }
+  if (typeof params.copies === 'number') {
+    lines.push(`عدد النسخ: ${params.copies}`);
+  }
+  if (typeof params.totalAed === 'number') {
+    lines.push(
+      `الإجمالي الإرشادي: ${Math.round(params.totalAed).toLocaleString('en-US')} د.إ (غير شامل 5٪ ضريبة قيمة مضافة — يُعتمد عند الطلب)`
+    );
+  }
+  lines.push(
     `إعدادات المعاينة: عمق ${params.depth}% · تكبير ${params.zoom.toFixed(2)}× · إضاءة ${params.kelvin}K`,
-    `الرسالة المطلوبة: ${params.message.trim() || '—'}`,
+    `الرسالة المطلوبة: ${params.message.trim() || '—'}`
+  );
+  if (typeof params.approved === 'boolean') {
+    lines.push(
+      `حالة الموافقة على المعاينة: ${params.approved ? 'معتمدة من العميل' : 'بانتظار الموافقة'}`
+    );
+  }
+  lines.push(
     'ملاحظة: أرفقت إثبات المعاينة (PNG) — إن لم يظهر، سأرسله في الرد.',
     '',
-    '—— أُرسلت من Kacrystal.com/studio/',
-  ].join('\n');
+    '—— أُرسلت من Kacrystal.com/studio/'
+  );
+  const bodyText = lines.join('\n');
 
   return {
     href: `mailto:admin@kacrystal.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`,

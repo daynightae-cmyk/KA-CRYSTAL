@@ -212,6 +212,30 @@ test('mailto builders encode admin@kacrystal.com and all fields', () => {
   assert.ok(studio.bodyText.includes('قلب'));
   assert.ok(studio.bodyText.includes('3200K'));
 
+  const detailed = buildStudioOrderMailto({
+    occasion: 'ذكرى زواج',
+    shape: 'heart',
+    productName: 'قلب كريستال 80 مم',
+    productSize: '80 × 70 × 40 mm',
+    productSku: 'heart-80',
+    baseLabel: 'قاعدة دوّارة مضيئة',
+    addonLabels: ['نقش نص إضافي', 'بطاقة إهداء معدنية'],
+    copies: 5,
+    totalAed: 2625,
+    approved: true,
+    depth: 55,
+    zoom: 1,
+    kelvin: 3200,
+    message: '',
+  });
+  assert.ok(detailed.bodyText.includes('SKU): heart-80'));
+  assert.ok(detailed.bodyText.includes('قاعدة دوّارة مضيئة'));
+  assert.ok(detailed.bodyText.includes('نقش نص إضافي، بطاقة إهداء معدنية'));
+  assert.ok(detailed.bodyText.includes('عدد النسخ: 5'));
+  assert.ok(detailed.bodyText.includes('2,625 د.إ'));
+  assert.ok(detailed.bodyText.includes('معتمدة من العميل'));
+  assert.ok(detailed.href.startsWith('mailto:admin@kacrystal.com?subject='));
+
   const corp = buildCorporateQuoteMailto({
     company: 'Emaar Guest',
     name: 'Sara',
