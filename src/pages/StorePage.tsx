@@ -11,12 +11,10 @@ import {
   getSampleFramePaths,
   resolveSceneAsset,
 } from '../data/siteData';
-import {
-  SortOption,
-  computeBlockPriceForMm,
-  filterAndSortProducts,
-} from '../utils/logic';
+import { SortOption, computeBlockPriceForMm } from '../utils/logic';
+import { filterCatalog } from '../utils/catalogSearch';
 import { AppLink, useAppRouter } from '../components/AppRouterContext';
+import { CloseIcon, SearchIcon } from '../components/Icons';
 import { SampleRotator } from '../components/SampleRotator';
 import { MultiAngleCard } from '../components/MultiAngleCard';
 import { usePageMeta } from '../seo/usePageMeta';
@@ -27,7 +25,14 @@ export const StorePage: React.FC = () => {
   const { search, navigate } = useAppRouter();
   const params = new URLSearchParams(search);
   const rawC = params.get('c') ?? 'all';
-  const rawSort = (params.get('sort') as SortOption) ?? 'latest';
+  const rawSortParam = params.get('sort');
+  const rawSort: SortOption =
+    rawSortParam === 'price-asc' ||
+    rawSortParam === 'price-desc' ||
+    rawSortParam === 'size'
+      ? rawSortParam
+      : 'latest';
+  const rawQ = params.get('q') ?? '';
 
   const validCollection: CollectionId | 'all' = COLLECTIONS.some((c) => c.id === rawC)
     ? (rawC as CollectionId)
@@ -63,8 +68,13 @@ export const StorePage: React.FC = () => {
   const [selectedSizeMm, setSelectedSizeMm] = useState<number>(100);
 
   const visibleProducts = useMemo(
-    () => filterAndSortProducts(PRODUCTS, validCollection, rawSort),
-    [validCollection, rawSort]
+    () =>
+      filterCatalog(PRODUCTS, COLLECTIONS, {
+        collection: validCollection,
+        sort: rawSort,
+        query: rawQ,
+      }),
+    [validCollection, rawSort, rawQ]
   );
 
   const sampleProduct = useMemo(
@@ -80,17 +90,29 @@ export const StorePage: React.FC = () => {
 
   const selectedBlockPrice = computeBlockPriceForMm(PRODUCTS, selectedSizeMm);
 
-  const buildFilterHref = (nextC: string, nextSort: string) => {
+  const buildFilterHref = (nextC: string, nextSort: string, nextQ: string = rawQ) => {
     const q = new URLSearchParams();
     if (nextC !== 'all') q.set('c', nextC);
     if (nextSort !== 'latest') q.set('sort', nextSort);
+    if (nextQ.trim()) q.set('q', nextQ.trim());
     const qs = q.toString();
     return qs ? `/collections/?${qs}` : '/collections/';
   };
 
   const updateSortUrl = (nextSort: string) => {
-    navigate(buildFilterHref(validCollection, nextSort));
+    // Keep the viewport on the grid when sorting; the URL stays shareable.
+    navigate(buildFilterHref(validCollection, nextSort), { scroll: false });
   };
+
+  const updateQuery = (nextQ: string) => {
+    // Typing replaces the history entry (no history spam) and never scrolls away.
+    navigate(buildFilterHref(validCollection, rawSort, nextQ), {
+      replace: true,
+      scroll: false,
+    });
+  };
+
+  const trimmedQuery = rawQ.trim();
 
   const scrollToGrid = (e: React.MouseEvent<HTMLAnchorElement>) => {
     const grid = document.getElementById('store-grid');
@@ -266,37 +288,78 @@ export const StorePage: React.FC = () => {
       {/* Plate 4 — THE GRID (Sticky 56px filter bar + MultiAngleCard 3/2/1 grid) */}
       <section id="store-grid" className="border-t border-[rgba(200,169,106,0.16)] bg-[#050506]">
         {/* Header bar above sticky filter */}
-        <div className="ka-container pt-14 pb-6 flex flex-wrap items-end justify-between gap-4">
+        <div className="ka-container pt-14 pb-6 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-1">
             <span className="eyebrow">THE CATALOG</span>
-            <div className="flex items-baseline gap-4">
+            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
               <h2 className="font-ar-display text-3xl md:text-4xl text-[#F7F2E8] m-0">
                 كل القطع
               </h2>
               <span
                 className="text-xs text-[#C8A96A]"
+                role="status"
+                aria-live="polite"
                 data-testid="store-grid-count"
               >
                 {visibleProducts.length} قطعة
+                {trimmedQuery ? ` · نتائج «${trimmedQuery}»` : ''}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
-            <label htmlFor="store-sort" className="text-xs text-[#E8EDF2]/60">
-              الترتيب
-            </label>
-            <select
-              id="store-sort"
-              value={rawSort}
-              onChange={(e) => updateSortUrl(e.target.value)}
-              className="bg-[#111114] text-[#F7F2E8] text-xs border border-[rgba(200,169,106,0.22)] rounded-[2px] px-3 py-2 min-h-[40px]"
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full lg:w-auto">
+            {/* URL-persisted catalog search: /collections/?q=… */}
+            <form
+              role="search"
+              onSubmit={(e) => e.preventDefault()}
+              className="relative flex-1 lg:w-80 lg:flex-none"
             >
-              <option value="latest">الأحدث</option>
-              <option value="price-asc">السعر ↑</option>
-              <option value="price-desc">السعر ↓</option>
-              <option value="size">الحجم</option>
-            </select>
+              <label htmlFor="store-search" className="sr-only">
+                ابحث في المتجر
+              </label>
+              <SearchIcon
+                className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-[#C8A96A] pointer-events-none"
+              />
+              <input
+                id="store-search"
+                type="search"
+                value={rawQ}
+                onChange={(e) => updateQuery(e.target.value)}
+                placeholder="ابحث باسم الشكل أو المقاس…"
+                autoComplete="off"
+                spellCheck={false}
+                data-testid="store-search-input"
+                className="ka-search-input w-full min-h-[44px] bg-[#111114] text-[#F7F2E8] text-sm border border-[rgba(200,169,106,0.22)] rounded-[2px] pl-11 pr-9 py-2 placeholder:text-[#E8EDF2]/45 focus:outline-none focus:border-[#C8A96A]"
+              />
+              {rawQ && (
+                <button
+                  type="button"
+                  onClick={() => updateQuery('')}
+                  aria-label="مسح البحث"
+                  data-testid="store-search-clear"
+                  className="absolute left-1 top-1/2 -translate-y-1/2 w-9 h-9 inline-flex items-center justify-center rounded-[2px] text-[#E8EDF2]/70 hover:text-[#F1DCA8] transition-colors cursor-pointer bg-transparent border-0"
+                >
+                  <CloseIcon className="w-4 h-4" />
+                </button>
+              )}
+            </form>
+
+            <div className="flex items-center gap-3 shrink-0">
+              <label htmlFor="store-sort" className="text-xs text-[#E8EDF2]/60">
+                الترتيب
+              </label>
+              <select
+                id="store-sort"
+                value={rawSort}
+                onChange={(e) => updateSortUrl(e.target.value)}
+                className="bg-[#111114] text-[#F7F2E8] text-xs border border-[rgba(200,169,106,0.22)] rounded-[2px] px-3 py-2 min-h-[44px]"
+              >
+                <option value="latest">الأحدث</option>
+                <option value="price-asc">السعر ↑</option>
+                <option value="price-desc">السعر ↓</option>
+                <option value="size">الحجم</option>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -308,6 +371,7 @@ export const StorePage: React.FC = () => {
           >
             <AppLink
               to={buildFilterHref('all', rawSort)}
+              scroll={false}
               aria-current={validCollection === 'all' ? 'true' : undefined}
               className={`chip ${validCollection === 'all' ? 'is-active' : ''}`}
             >
@@ -319,6 +383,7 @@ export const StorePage: React.FC = () => {
                 <AppLink
                   key={col.id}
                   to={buildFilterHref(col.id, rawSort)}
+                  scroll={false}
                   aria-current={isActive ? 'true' : undefined}
                   className={`chip ${isActive ? 'is-active' : ''}`}
                 >
@@ -332,11 +397,33 @@ export const StorePage: React.FC = () => {
         {/* Product Grid */}
         <div className="ka-container py-14 md:py-20 space-y-12" aria-label="قائمة المنتجات">
           {visibleProducts.length === 0 ? (
-            <div className="state py-20 items-center text-center">
-              <p className="state__title">لا شيء هنا بعد.</p>
-              <AppLink to="/collections/" className="btn btn--ghost">
-                كل الأشكال
-              </AppLink>
+            <div className="state py-20 items-center text-center" data-testid="store-empty-state">
+              <p className="state__title">
+                {trimmedQuery ? `لا نتائج لـ «${trimmedQuery}».` : 'لا شيء هنا بعد.'}
+              </p>
+              {trimmedQuery && (
+                <p className="text-sm text-[#E8EDF2]/65 m-0">
+                  جرّب اسم شكل (مكعب، قلب، تعليقة) أو مقاسًا (130).
+                </p>
+              )}
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                {trimmedQuery && (
+                  <AppLink
+                    to={buildFilterHref(validCollection, rawSort, '')}
+                    replace
+                    scroll={false}
+                    className="btn btn--ghost"
+                  >
+                    مسح البحث
+                  </AppLink>
+                )}
+                <AppLink to="/collections/" className="btn btn--ghost">
+                  كل الأشكال
+                </AppLink>
+                <AppLink to="/studio/" className="btn btn--text">
+                  أرسل صورتك… ونقترح الشكل
+                </AppLink>
+              </div>
             </div>
           ) : (
             <div

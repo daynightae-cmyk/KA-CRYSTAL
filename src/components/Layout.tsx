@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { CloseIcon, MenuIcon } from './Icons';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { CloseIcon, MenuIcon, SearchIcon } from './Icons';
 import { SITE_INFO } from '../data/siteData';
 import { BrandMark } from './BrandMark';
 import { AppLink, useAppRouter } from './AppRouterContext';
+import { SearchDialog } from './SearchDialog';
 import { useRevealObserver, useScrollMetrics } from './Reveal';
 
 interface LayoutProps {
@@ -14,6 +15,8 @@ export const Layout: React.FC<LayoutProps> = ({ children, routeKey }) => {
   const { pathname } = useAppRouter();
   const { progress, scrolled } = useScrollMetrics();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const closeSearch = useCallback(() => setSearchOpen(false), []);
 
   const headerRef = useRef<HTMLElement>(null);
   const mainRef = useRef<HTMLElement>(null);
@@ -24,10 +27,24 @@ export const Layout: React.FC<LayoutProps> = ({ children, routeKey }) => {
 
   useRevealObserver(routeKey);
 
-  // Close mobile menu on route change
+  // Close mobile menu / search on route change
   useEffect(() => {
     setMobileMenuOpen(false);
+    setSearchOpen(false);
   }, [pathname]);
+
+  // Ctrl/Cmd+K toggles the catalog search dialog (unless the mobile menu is open).
+  useEffect(() => {
+    const onShortcut = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') {
+        if (mobileMenuOpen) return;
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onShortcut);
+    return () => window.removeEventListener('keydown', onShortcut);
+  }, [mobileMenuOpen]);
 
   // Body scroll lock, background inert, Tab focus trap, Escape close, and focus restoration
   useEffect(() => {
@@ -115,11 +132,11 @@ export const Layout: React.FC<LayoutProps> = ({ children, routeKey }) => {
             : 'h-[76px] bg-gradient-to-b from-[#050506]/85 via-[#050506]/40 to-transparent'
         }`}
       >
-        <div className="ka-container h-full flex items-center justify-between gap-6">
+        <div className="ka-container h-full flex items-center justify-between gap-3 sm:gap-6">
           {/* Brand Zone (single compact lockup) */}
           <AppLink
             to="/"
-            className="flex items-center gap-3 shrink-0 group text-decoration-none"
+            className="flex items-center gap-2.5 sm:gap-3 shrink-0 group text-decoration-none"
             aria-label="KA CRYSTAL — الصفحة الرئيسية"
           >
             <BrandMark
@@ -127,7 +144,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, routeKey }) => {
               className="transition-transform duration-500"
             />
             <span
-              className="font-en-label text-[14px] md:text-[15px] tracking-[0.26em] uppercase text-[#F7F2E8] whitespace-nowrap"
+              className="font-en-label text-[12px] tracking-[0.18em] sm:text-[14px] sm:tracking-[0.26em] md:text-[15px] uppercase text-[#F7F2E8] whitespace-nowrap"
             >
               KA CRYSTAL
             </span>
@@ -161,8 +178,8 @@ export const Layout: React.FC<LayoutProps> = ({ children, routeKey }) => {
             })}
           </nav>
 
-          {/* Primary Header CTA + Mobile Menu Trigger */}
-          <div className="flex items-center gap-3 shrink-0">
+          {/* Catalog Search + Primary Header CTA + Mobile Menu Trigger */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {/* The wrapper (not `.btn`) owns the responsive visibility: `.btn` is
                 unlayered custom CSS and would otherwise override the `hidden` utility,
                 pushing the menu trigger off-screen on 320px viewports. */}
@@ -174,6 +191,20 @@ export const Layout: React.FC<LayoutProps> = ({ children, routeKey }) => {
                 {SITE_INFO.nav_cta.ar}
               </AppLink>
             </span>
+
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="inline-flex items-center justify-center w-11 h-11 border border-[rgba(200,169,106,0.22)] rounded-[2px] text-[#F7F2E8] hover:border-[#C8A96A] transition-colors cursor-pointer bg-transparent"
+              aria-label="ابحث في المتجر"
+              aria-haspopup="dialog"
+              aria-expanded={searchOpen}
+              aria-controls="catalog-search-dialog"
+              title="ابحث في المتجر (Ctrl+K)"
+              data-testid="header-search-trigger"
+            >
+              <SearchIcon className="w-[18px] h-[18px]" />
+            </button>
 
             <button
               ref={mobileMenuTriggerRef}
@@ -255,6 +286,9 @@ export const Layout: React.FC<LayoutProps> = ({ children, routeKey }) => {
           </div>
         </div>
       )}
+
+      {/* Global Catalog Search Dialog */}
+      <SearchDialog open={searchOpen} onClose={closeSearch} />
 
       {/* Vertical 1px Gold Light Seam Rail (Desktop >= 768px) */}
       <div

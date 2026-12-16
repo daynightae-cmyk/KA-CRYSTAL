@@ -1,0 +1,128 @@
+
+> kacrystal@1.0.0 verify:all
+> npm run fonts:check && npm run scenes:check && npm run assets:check && npm run catalog && npm run verify
+
+
+> kacrystal@1.0.0 fonts:check
+> node tools/fetch-fonts.mjs --check
+
+Font integrity OK: 14 self-hosted woff2 files present.
+
+> kacrystal@1.0.0 scenes:check
+> node tools/build-scenes.mjs --check
+
+Scene integrity OK: 12 WebP scenes, 1471.7 KB total (budget 4608.0 KB).
+
+> kacrystal@1.0.0 assets:check
+> node tools/link-assets.mjs --check
+
+Asset integrity OK: 8 public assets match their AI Studio sources.
+
+> kacrystal@1.0.0 catalog
+> node tools/build-catalog.mjs
+
+Validated 6 collections, 17 products, 6 add-ons.
+Verified 76 WebP files in public/assets/products/ and wrote 34 URLs (lastmod 2026-12-16) to public/sitemap.xml.
+ΓöîΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö¼ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö¼ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö¼ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö¼ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö¼ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÉ
+Γöé (index) Γöé collection  Γöé name_ar               Γöé count Γöé min_aed Γöé max_aed Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé 0       Γöé 'car'       Γöé '╪¬╪╣┘ä┘è┘é╪º╪¬ ╪º┘ä╪│┘è╪º╪▒╪⌐'     Γöé 3     Γöé 189     Γöé 249     Γöé
+Γöé 1       Γöé 'key'       Γöé '┘à┘è╪»╪º┘ä┘è╪º╪¬ ╪º┘ä┘à┘ü╪º╪¬┘è╪¡'   Γöé 2     Γöé 149     Γöé 199     Γöé
+Γöé 2       Γöé 'blocks'    Γöé '╪º┘ä┘à┘â╪╣╪¿╪º╪¬ ╪º┘ä┘â┘ä╪º╪│┘è┘â┘è╪⌐' Γöé 4     Γöé 349     Γöé 949     Γöé
+Γöé 3       Γöé 'heart'     Γöé '╪º┘ä┘é┘ä┘ê╪¿ ┘ê╪º┘ä╪ú╪┤┘â╪º┘ä'     Γöé 2     Γöé 449     Γöé 649     Γöé
+Γöé 4       Γöé 'led'       Γöé '╪º┘ä┘à╪╢┘è╪ª╪⌐ LED'         Γöé 3     Γöé 849     Γöé 1749    Γöé
+Γöé 5       Γöé 'corporate' Γöé '╪¼┘ê╪º╪ª╪▓ ╪º┘ä╪┤╪▒┘â╪º╪¬'       Γöé 3     Γöé 399     Γöé 1290    Γöé
+ΓööΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö┤ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö┤ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö┤ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö┤ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö┤ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÿ
+
+> kacrystal@1.0.0 verify
+> npm run typecheck && npm run test && npm run build
+
+
+> kacrystal@1.0.0 typecheck
+> tsc --noEmit
+
+
+> kacrystal@1.0.0 test
+> tsx --test src/**/*.test.ts
+
+Γ£ö normalizeSearchText unifies Arabic variants, digits and case (1.4933ms)
+Γ£ö tokenizeSearchQuery splits on whitespace after normalisation (1.2274ms)
+Γ£ö Arabic query finds products by name with or without hamza/diacritics (1.7643ms)
+Γ£ö multi-token query narrows to the exact size match (0.844ms)
+Γ£ö search matches English names, collection names and sizes (2.4579ms)
+Γ£ö query combines with collection filter and sort order (0.4156ms)
+Γ£ö empty or whitespace query is identical to filterAndSortProducts (0.3471ms)
+Γ£ö unknown query returns no products (1.1721ms)
+Γ£ö rankCatalogMatches ranks name matches first and respects the limit (1.2651ms)
+Γ£ö productMatchesTokens requires every token (AND semantics) (0.3732ms)
+Γ£ö package-lock.json exists and is a valid npm lockfile v3 (12.5042ms)
+Γ£ö package-lock.json root entry matches package.json name and version (8.3184ms)
+Γ£ö lockfile pins every direct dependency to an exact resolved version (1.0788ms)
+Γ£ö every non-optional lockfile entry is resolved and integrity-checked (1.1329ms)
+Γ£ö exactly one package manager lockfile is committed (0.6254ms)
+Γ£ö CI workflow installs with npm ci and caches npm (118.5425ms)
+Γ£ö CI Node version is pinned via .nvmrc and matches package.json engines (0.9692ms)
+Γ£ö self-hosted font files referenced by the stylesheet exist and are non-empty (2.5412ms)
+Γ£ö public brand, scene and texture assets referenced by the app exist (3.9035ms)
+Γ£ö public/404.html is valid UTF-8 with no lossy question-mark mojibake (5.3349ms)
+Γ£ö filterAndSortProducts filters by collection and sorts dynamically from canonical JSON (1.7323ms)
+Γ£ö collection from_aed floors match exact minimum product prices in each collection (0.3276ms)
+Γ£ö block size ladder lookups match market-anchored JSON prices dynamically (0.2977ms)
+Γ£ö angle viewer frame stepping, wrap-around, and pointer fraction math work accurately (0.2692ms)
+Γ£ö add-ons, duplicate ladder percentages, and packages.json follow invariants (101.034ms)
+Γ£ö canonical JSON catalog contains zero forbidden commercial words (0.5748ms)
+Γ£ö zero hardcoded AED price literals exist in src/pages TSX files (3.1589ms)
+Γ£ö calculateCorporateQuote computes indicative ranges and bespoke threshold (181.3165ms)
+Γ£ö kelvinToRgb and clampOffset behave within bounds (0.4991ms)
+Γ£ö validateLeadForm catches invalid inputs and passes valid ones (1.3826ms)
+Γ£ö mailto builders encode admin@kacrystal.com and all fields (0.4944ms)
+Γ£ö CRYSTAL_MODEL_SPECS covers T3D-01..T3D-10 and maps all studio shapes & products (218.9877ms)
+Γ£ö every static route resolves to its declared page (1.8396ms)
+Γ£ö every catalog product resolves to its own detail route (2.0821ms)
+Γ£ö routes without a trailing slash normalize to the same page (0.2766ms)
+Γ£ö unknown, incomplete and mismatched product paths resolve to notfound (0.2736ms)
+Γ£ö primary navigation and CTA point at reachable routes (0.2946ms)
+Γ£ö public/sitemap.xml covers every route and contains no dead URLs (1.6682ms)
+Γ£ö advertised 1200px masters actually exist on disk (0.4143ms)
+Γ£ö every product has its four 600px angle renders on disk (8.9008ms)
+Γä╣ tests 40
+Γä╣ suites 0
+Γä╣ pass 40
+Γä╣ fail 0
+Γä╣ cancelled 0
+Γä╣ skipped 0
+Γä╣ todo 0
+Γä╣ duration_ms 890.3274
+
+> kacrystal@1.0.0 build
+> vite build
+
+[36mvite v8.4.4 [32mbuilding client environment for production...[36m[39m
+transforming...
+Γ£ô 56 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                              2.33 kB Γöé gzip:   1.01 kB
+dist/assets/index-CWQy0krL.css              77.08 kB Γöé gzip:  13.31 kB
+dist/assets/NotFoundPage-CpR_SeLR.js         1.17 kB Γöé gzip:   0.71 kB
+dist/assets/AboutPage-DFp4JMtl.js            4.76 kB Γöé gzip:   1.84 kB
+dist/assets/CrystalViewport3D-fprhpXZ7.js    6.55 kB Γöé gzip:   2.72 kB
+dist/assets/ContactPage-BFcEA3Yx.js          7.21 kB Γöé gzip:   2.36 kB
+dist/assets/FaqPage-Beekt4Ru.js              7.62 kB Γöé gzip:   3.23 kB
+dist/assets/LegalPages-CoXrIHIV.js           8.14 kB Γöé gzip:   3.00 kB
+dist/assets/CraftPage-DJS2k7My.js           10.48 kB Γöé gzip:   3.46 kB
+dist/assets/MultiAngleCard-Br2rYaaa.js      10.61 kB Γöé gzip:   3.97 kB
+dist/assets/ProductPage-DpaF2xOz.js         14.22 kB Γöé gzip:   4.40 kB
+dist/assets/CorporatePage-CDs-I8Fc.js       15.39 kB Γöé gzip:   4.25 kB
+dist/assets/crystalScene-FInyD_dp.js        17.01 kB Γöé gzip:   6.84 kB
+dist/assets/StorePage-D_FR7AUn.js           19.85 kB Γöé gzip:   5.95 kB
+dist/assets/StudioPage-B-Ds_-dr.js          25.97 kB Γöé gzip:   7.84 kB
+dist/assets/index-iVrzYEAd.js              301.16 kB Γöé gzip:  91.18 kB
+dist/assets/crystalScene-DoiSJU7_.js       833.80 kB Γöé gzip: 249.93 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[32mΓ£ô built in 1.20s[39m

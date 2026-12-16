@@ -1,9 +1,16 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 
+export interface NavigateOptions {
+  /** Replace the current history entry instead of pushing a new one. */
+  replace?: boolean;
+  /** Scroll to top after navigation. Defaults to true; pass false to keep the viewport (e.g. store filters/search). */
+  scroll?: boolean;
+}
+
 interface RouterContextValue {
   pathname: string;
   search: string;
-  navigate: (to: string, options?: { replace?: boolean }) => void;
+  navigate: (to: string, options?: NavigateOptions) => void;
 }
 
 const RouterContext = createContext<RouterContextValue>({
@@ -58,7 +65,7 @@ export const AppRouterProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  const navigate = useCallback((to: string, options?: { replace?: boolean }) => {
+  const navigate = useCallback((to: string, options?: NavigateOptions) => {
     const url = new URL(to, window.location.origin);
     const nextAppPath = stripRouterBase(url.pathname);
     const nextSearch = url.search;
@@ -78,7 +85,7 @@ export const AppRouterProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         const el = document.getElementById(nextHash.slice(1));
         if (el) el.scrollIntoView({ behavior: 'smooth' });
       });
-    } else {
+    } else if (options?.scroll !== false) {
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
   }, []);
@@ -96,9 +103,20 @@ export function useAppRouter() {
 
 interface AppLinkProps extends Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> {
   to: string;
+  /** Passed to navigate(): replace history entry. */
+  replace?: boolean;
+  /** Passed to navigate(): false keeps the current viewport position. */
+  scroll?: boolean;
 }
 
-export const AppLink: React.FC<AppLinkProps> = ({ to, onClick, children, ...rest }) => {
+export const AppLink: React.FC<AppLinkProps> = ({
+  to,
+  onClick,
+  children,
+  replace,
+  scroll,
+  ...rest
+}) => {
   const { navigate } = useAppRouter();
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -114,7 +132,7 @@ export const AppLink: React.FC<AppLinkProps> = ({ to, onClick, children, ...rest
       return;
     }
     e.preventDefault();
-    navigate(to);
+    navigate(to, { replace, scroll });
   };
 
   return (

@@ -1,0 +1,46 @@
+U2 runtime verification — 2026-12-17 — Vite dev http://127.0.0.1:3000 (tab tab_4bf4329d-99c0-4530-8083-95c29fc7d426)
+
+[1] Header fit (320px viewport, /)
+- vw=320, document scrollWidth=305 (no horizontal overflow)
+- brand {l:155,r:285,w:130} | search trigger {l:72,r:116,w:44,h:44} | menu trigger {l:20,r:64,w:44,h:44}
+- overlap(brand, search)=false; all three controls visible and >= 44px
+
+[2] Global SearchDialog (header trigger)
+- opens: role=dialog, aria-modal=true, body overflow=hidden, header inert=true, focus on #catalog-search-input
+- empty query lists 6 collection chips + quick links
+- typed "مكعب": aria-expanded=true, aria-activedescendant=search-hit-block-50, 6 options, 1 selected (aria-selected=true)
+- ArrowDown -> active moves to search-hit-award-desk (single selected)
+- Enter -> navigates to /collections/corporate/corporate-desk-cube/ (H1 "مكعب مكتب — جوائز صغيرة"), dialog removed, header inert cleared, body overflow restored
+- thumbnails: 6/6 loaded, naturalWidth 600
+- Ctrl+K opens; Escape closes; focus restored to header search trigger
+- empty state for "zzzz": "لا نتائج لـ «zzzz»." + hint + links (كل الأشكال / أرسل صورتك… ونقترح الشكل)
+
+[3] Store search (/collections/)
+- URL-persisted: typing "قلب" -> ?q=%D9%82%D9%84%D8%A8, count "1 قطعة · نتائج «قلب»", 1 card (product-card-crystal-heart-80), clear button visible
+- typing "zzz" -> empty state [data-testid=store-empty-state] "لا نتائج لـ «zzz»." + count "0 قطعة · نتائج «zzz»"
+- clicking "مسح البحث" -> ? cleared, 17 cards, input empty
+- deep link /collections/?c=blocks&q=130&sort=price-desc -> count "1 قطعة · نتائج «130»", card product-card-crystal-block-130, chip "المكعبات الكلاسيكية" active, sort=price-desc, input=130
+- scroll preservation: scrollTo(2200) -> type "مكعب" -> scrollY stays 2200, focus stays #store-search, count "6 قطعة · نتائج «مكعب»"; click chip "المضيئة" -> ?c=led&q=مكعب, scrollY stays 2200, count "1 قطعة · نتائج «مكعب»"
+- count has role=status aria-live=polite
+
+[4] Product page (/collections/led/led-crystal-facet-130/)
+- SKU displayed: "SKU · led-facet-130" [data-testid=product-sku]
+- specs <dl>: المادة / المقاس / الإضاءة / العناية
+- FAQ: 3 native <details class=ka-disclosure>, open toggles (detailsOpenAfterClick=true)
+- JSON-LD types: Organization, WebSite, Product, BreadcrumbList, FAQPage (no aggregateRating, no availability/stock)
+- .ka-product-stage present with ::before radial glow
+
+[5] Lazy-chunk reveal fix (Reveal.tsx)
+- product page FAQ section: class includes "in", opacity 0.989 -> 1 (was stuck at opacity 0 when lazy chunk mounted after observer ran)
+- store [data-reveal] elements: top one in=true opacity=1
+
+[6] Responsive matrix (11 widths x 10 routes, in-origin iframes, incl. search trigger checks)
+- widths: 1920,1440,1280,1024,834,768,640,430,390,360,320
+- routes: /, /collections/, /collections/blocks/crystal-block-130/, /studio/, /corporate/, /craft/, /about/, /contact/, /faq/, /nope/
+- 110/110 checks pass: no horizontal overflow, exactly 1 h1, mobile trigger visible <1024, search trigger inside viewport >=44x44 at all widths, CTA visible >=640, desktop nav >=1024, no brand/search overlap, no unclipped offscreen elements
+- earlier partial run had h1=0 for some routes due to fixed 480ms wait before lazy route render; re-run with explicit h1 wait loop gives 110/110
+
+[7] Console errors
+- 0 console errors after all flows above (browser.console level=error)
+
+Screenshots (docs/evidence/u2/): search-dialog.jpeg, store-search.jpeg, product-faq.jpeg

@@ -28,6 +28,13 @@ const BaseIcon: React.FC<IconProps & { children: React.ReactNode }> = ({
   </svg>
 );
 
+export const SearchIcon: React.FC<IconProps> = (props) => (
+  <BaseIcon {...props}>
+    <circle cx="11" cy="11" r="7" />
+    <line x1="16.5" y1="16.5" x2="21" y2="21" />
+  </BaseIcon>
+);
+
 export const MenuIcon: React.FC<IconProps> = (props) => (
   <BaseIcon {...props}>
     <line x1="4" y1="6" x2="20" y2="6" />

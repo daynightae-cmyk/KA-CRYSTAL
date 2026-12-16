@@ -55,6 +55,21 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product }) => {
       ? window.location.origin
       : 'https://kacrystal.com';
 
+  const productFaq = [
+    {
+      q: 'هل السعر نهائي؟',
+      a: 'الأسعار إرشادية وتُعتمد عند الطلب، وغير شاملة 5٪ ضريبة قيمة مضافة.',
+    },
+    {
+      q: 'هل يمكن تغيير الصورة بعد الطلب؟',
+      a: 'لا يبدأ النقش قبل موافقتك على المعاينة الرقمية للصورة والنص.',
+    },
+    {
+      q: 'كيف أعتني بالقطعة؟',
+      a: 'امسحها بقطعة قماش ناعمة وجافة، وتجنّب المواد الكاشطة والمنظفات القوية.',
+    },
+  ];
+
   usePageMeta({
     title: `${product.name_ar} — ${product.size} | KA CRYSTAL`,
     description: metaDesc,
@@ -101,6 +116,15 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product }) => {
           },
           { '@type': 'ListItem', position: 4, name: product.name_ar, item: canonicalUrl },
         ],
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: productFaq.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: { '@type': 'Answer', text: item.a },
+        })),
       },
     ],
   });
@@ -167,6 +191,12 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product }) => {
               <p className="font-en-label text-xs tracking-[0.12em] text-[#E8EDF2]/65 m-0">
                 {product.size}
               </p>
+              <p
+                className="font-en-label text-[11px] tracking-[0.12em] text-[#C8A96A]/75 m-0"
+                data-testid="product-sku"
+              >
+                SKU · {product.id}
+              </p>
             </div>
 
             <div className="pt-2 border-t border-[rgba(200,169,106,0.18)] space-y-1">
@@ -215,7 +245,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product }) => {
 
         {/* Visual Column (Left in RTL = 7 cols ~58%) */}
         <div className="order-1 lg:order-2 lg:col-span-7">
-          <div className="max-w-[500px] w-full mx-auto space-y-3">
+          <div className="max-w-[500px] w-full mx-auto space-y-3 ka-product-stage">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-2" role="group" aria-label="طريقة المشاهدة">
                 <button
@@ -303,6 +333,32 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product }) => {
               </p>
             </div>
           </div>
+
+          {/* Specs, materials & care (honest, data-backed) */}
+          <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-6 pt-8 border-t border-[rgba(200,169,106,0.16)] m-0">
+            <div className="space-y-1.5">
+              <dt className="text-xs text-[#C8A96A]">المادة</dt>
+              <dd className="text-sm text-[#E8EDF2]/80 m-0">كريستال بصري مصقول</dd>
+            </div>
+            <div className="space-y-1.5">
+              <dt className="text-xs text-[#C8A96A]">المقاس</dt>
+              <dd className="text-sm text-[#E8EDF2]/80 m-0 num-tabular">{product.size}</dd>
+            </div>
+            <div className="space-y-1.5">
+              <dt className="text-xs text-[#C8A96A]">الإضاءة</dt>
+              <dd className="text-sm text-[#E8EDF2]/80 m-0">
+                {product.led
+                  ? 'قاعدة إضاءة LED مرفقة'
+                  : 'بدون إضاءة مدمجة — تتوفر قواعد اختيارية'}
+              </dd>
+            </div>
+            <div className="space-y-1.5">
+              <dt className="text-xs text-[#C8A96A]">العناية</dt>
+              <dd className="text-sm text-[#E8EDF2]/80 m-0">
+                قطعة قماش ناعمة وجافة؛ تُجنَّب المواد الكاشطة
+              </dd>
+            </div>
+          </dl>
         </div>
       </section>
 
@@ -415,15 +471,22 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product }) => {
         </div>
       </section>
 
-      {/* 7. Two Questions */}
-      <section className="ka-container py-16 grid grid-cols-1 md:grid-cols-2 gap-8" data-reveal>
-        <div className="border-t border-[rgba(200,169,106,0.22)] pt-5 space-y-2">
-          <h3 className="text-base text-[#F7F2E8] m-0">هل السعر نهائي؟</h3>
-          <p className="text-sm text-[#E8EDF2]/70 m-0">الأسعار إرشادية وتُعتمد عند الطلب.</p>
-        </div>
-        <div className="border-t border-[rgba(200,169,106,0.22)] pt-5 space-y-2">
-          <h3 className="text-base text-[#F7F2E8] m-0">هل يمكن تغيير الصورة بعد الطلب؟</h3>
-          <p className="text-sm text-[#E8EDF2]/70 m-0">لا نقش قبل موافقتك على المعاينة الرقمية.</p>
+      {/* 7. Quick Questions (native accessible disclosure, mirrored in FAQPage JSON-LD) */}
+      <section
+        className="ka-container py-16 space-y-6"
+        data-reveal
+        aria-labelledby="product-faq-heading"
+      >
+        <h2 id="product-faq-heading" className="font-ar-display text-2xl md:text-3xl text-[#F7F2E8] m-0">
+          أسئلة سريعة
+        </h2>
+        <div className="border-b border-[rgba(200,169,106,0.22)]">
+          {productFaq.map((item) => (
+            <details key={item.q} className="ka-disclosure">
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
         </div>
       </section>
     </div>

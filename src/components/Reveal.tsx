@@ -3,15 +3,29 @@ import { useEffect, useState } from 'react';
 /**
  * Single shared IntersectionObserver per page view.
  * Observes all [data-reveal] elements and marks them `.in` once visible.
+ *
+ * Lazy route chunks (React.Suspense) mount their [data-reveal] sections AFTER
+ * this effect first runs. A MutationObserver re-scans whenever new nodes are
+ * inserted so late-mounted sections are registered immediately and can never
+ * stay stuck at opacity: 0.
  */
 export function useRevealObserver(routeKey: string) {
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const targets = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+    const supportsIO = typeof IntersectionObserver !== 'undefined';
 
-    if (reduced || typeof IntersectionObserver === 'undefined') {
-      targets.forEach((el) => el.classList.add('in'));
-      return;
+    if (reduced || !supportsIO) {
+      const markAll = () => {
+        document
+          .querySelectorAll<HTMLElement>('[data-reveal]')
+          .forEach((el) => el.classList.add('in'));
+      };
+      markAll();
+      const mo = new MutationObserver((mutations) => {
+        if (mutations.some((m) => m.addedNodes.length > 0)) markAll();
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
+      return () => mo.disconnect();
     }
 
     const io = new IntersectionObserver(
@@ -23,21 +37,42 @@ export function useRevealObserver(routeKey: string) {
           }
         }
       },
-      { threshold: 0.14, rootMargin: '0px 0px -6% 0px' }
+      { threshold: 0.12, rootMargin: '0px 0px -4% 0px' }
     );
 
-    targets.forEach((el, idx) => {
-      el.style.setProperty('--delay', `${(idx % 6) * 80}ms`);
-      // Elements already near top of viewport become visible immediately
+    const seen = new WeakSet<Element>();
+    let order = 0;
+
+    const register = (el: HTMLElement) => {
+      if (seen.has(el)) return;
+      seen.add(el);
+      el.style.setProperty('--delay', `${(order % 6) * 80}ms`);
+      order++;
+
+      // Elements already near the top of the viewport become visible immediately.
       const rect = el.getBoundingClientRect();
       if (rect.top < window.innerHeight * 0.92) {
         el.classList.add('in');
       } else {
         io.observe(el);
       }
-    });
+    };
 
-    return () => io.disconnect();
+    const scan = () => {
+      document.querySelectorAll<HTMLElement>('[data-reveal]').forEach(register);
+    };
+
+    scan();
+
+    const mo = new MutationObserver((mutations) => {
+      if (mutations.some((m) => m.addedNodes.length > 0)) scan();
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      mo.disconnect();
+      io.disconnect();
+    };
   }, [routeKey]);
 }
 

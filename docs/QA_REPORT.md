@@ -4,6 +4,53 @@
 
 ---
 
+## Revision 4 — U2 (2026-12-17) — Catalog & product experience
+
+**Commit baseline:** `c047534af21ce3ddda5c6359b9f7ba0a4c441d64` (main = origin/main قبل U2).
+
+### 4.1 ما نُفِّذ (IMPLEMENTED) وما تحقّق (TESTED / VERIFIED)
+
+| البند | التغيير | النتيجة | التصنيف |
+|---|---|---|---|
+| بحث كتالوج عربي/إنجليزي | `src/utils/catalogSearch.ts`: تطبيع (تشكيل/تطويل، أ/إ/آ/ٱ→ا، ة→ه، ى→ي، ؤ→و، ئ→ي، أرقام عربية-هندية→لاتينية، مسافات)، مطابقة AND لكل الكلمات مع تجريد «ال» التعريفية، `filterCatalog` و`rankCatalogMatches` | 10 اختبارات جديدة في `catalogSearch.test.ts` (المجموع 40) | ✅ VERIFIED (40 pass / 0 fail) |
+| حوار بحث شامل | `SearchDialog.tsx`: `role=dialog aria-modal` + combobox/listbox، ↑↓/Home/End/Enter/Esc، حصر تركيز، استعادة التركيز، قفل تمرير، `inert` على الخلفية، Ctrl/Cmd+K، اقتراحات 6 مجموعات، حالة فراغ صادقة بروابط، نتائج ببيانات حقيقية فقط (اسم/مجموعة/مقاس/سعر) | فُتح بالزر وبـCtrl+K، أُغلق بـEsc مع استعادة التركيز، Enter فتح المنتج الصحيح | ✅ TESTED (متصفح) |
+| وصول سريع للبحث | زر بحث 44×44 في الهيدر لكل العروض + تصغير نص الشعار على الجوال (`12px/0.18em`) ليستوعب 320px | 320px: شعار + بحث + قائمة داخل الشاشة بلا تراكب ولا overflow | ✅ VERIFIED (مصفوفة 110 فحص) |
+| بحث المتجر مع حالة في الرابط | `StorePage.tsx`: حقل `q` مع `replace` و`scroll:false`، شرائح الفلترة والترتيب بلا قفز تمرير، عدّاد `role=status aria-live=polite`، حالة فراغ تعرض الاستعلام + «مسح البحث» + روابط | `?q=قلب` → منتج واحد؛ `?c=blocks&q=130&sort=price-desc` يعمل من رابط مباشر؛ التمرير يبقى 2200px أثناء الكتابة والفلترة | ✅ TESTED (متصفح) |
+| تجربة صفحة المنتج | `ProductPage.tsx`: عرض SKU، جدول مواصفات (المادة/المقاس/الإضاءة/العناية) من بيانات حقيقية، FAQ أصلي `<details>` (3 أسئلة) مع `FAQPage` JSON-LD مطابق (بلا `aggregateRating` أو مخزون)، توهّج مسرح بصري `.ka-product-stage` | 3 عناصر `<details>` تفتح/تُغلق؛ 5 كتل JSON-LD: Organization/WebSite/Product/BreadcrumbList/FAQPage | ✅ TESTED (متصفح) |
+| إصلاح كشف الأقسام البطيئة | `Reveal.tsx`: مراقب `MutationObserver` يعيد تسجيل `[data-reveal]` عند تحميل chunks المتأخرة عبر Suspense (كانت أقسام المنتج أسفل الطية تبقى `opacity:0`) | قسم FAQ على صفحة المنتج: `in=true`, opacity 0.989→1؛ أقسام المتجر تظهر | ✅ VERIFIED (متصفح) |
+| `AppLink`/`navigate` | `AppRouterContext.tsx`: خيارات `{replace, scroll}` مع الحفاظ على السلوك الافتراضي | لا كسر للتنقل الحالي | ✅ TESTED |
+| ازدواجية أقل في الفلترة | `StorePage` يستخدم `filterCatalog` (نفس ناتج `filterAndSortProducts` عند استعلام فارغ — مُختبَر) | اختبار تكافؤ صريح | ✅ VERIFIED |
+
+### 4.2 gates الفعلية (2026-12-17)
+
+| البوابة | النتيجة | Exit | الدليل |
+|---|---|---|---|
+| `npm run verify:all` | ✅ 14/14 خط، 12/12 WebP، 20/20 أصل، 6/17/6 كتالوج، 0 type errors، **40 pass / 0 fail**، build ✓ 1.20s | **0** | `docs/evidence/u2/verify-all.txt` |
+| مصفوفة الاستجابة (11 عرض × 10 مسارات، مع فحص زر البحث) | ✅ 110/110 | — | `docs/evidence/u2/runtime-matrix.txt` |
+| حوار البحث (فتح/Ctrl+K/كتابة/أسهم/Enter/Esc/فراغ/تركيز) | ✅ | — | نفس الملف |
+| بحث المتجر + رابط مباشر + حفظ التمرير | ✅ | — | نفس الملف |
+| صفحة المنتج (SKU/مواصفات/FAQ/JSON-LD) | ✅ | — | نفس الملف |
+| أخطاء console | 0 | — | نفس الملف |
+
+### 4.3 مخرجات البناء (dist)
+
+- `index-*.js`: **301.16 kB** (gzip 91.18 kB) — زيادة ~15 kB بسبب فهرس البحث وحوار البحث
+- `crystalScene-*.js`: 833.80 kB (gzip 249.93 kB) — lazy كما هو (D3 OPEN)
+- `StorePage-*.js`: 19.85 kB (gzip 5.95 kB)؛ `ProductPage-*.js`: 14.22 kB (gzip 4.40 kB)
+- `index-*.css`: 77.08 kB (gzip 13.31 kB)
+
+### 4.4 أدلة بصرية
+
+`docs/evidence/u2/`: `search-dialog.jpeg` (حوار البحث بنتائج «مكعب»)، `store-search.jpeg` (المتجر مع `?q=مكعب`)، `product-faq.jpeg` (أسئلة صفحة المنتج بعد الفتح).
+
+### 4.5 المتبقي المفتوح بعد U2
+
+- D10 (لا masters 1200px؛ الموجود 600×750) — لا يزال OPEN؛ لا ادعاء بمصادر غير موجودة (اختبار الحراسة يمر).
+- D3 (three.js lazy chunk 249.93 kB gzip) — OPEN مقبول.
+- U3 استوديو، U4 استفسار/شركات، U5+ backend (BLOCKED بلا خدمات).
+
+---
+
 ## Revision 3 — U1 (2026-12-17) — Product foundation
 
 **Commit baseline:** `98ec843` (main = origin/main قبل U1) → commit U1 التالي في السجل.
