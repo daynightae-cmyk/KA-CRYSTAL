@@ -14,10 +14,12 @@
     "catalog": "node tools/build-catalog.mjs",
     "assets:link": "node tools/link-assets.mjs",
     "assets:check": "node tools/link-assets.mjs --check",
+    "scenes:build": "node tools/build-scenes.mjs",
+    "scenes:check": "node tools/build-scenes.mjs --check",
     "fonts:fetch": "node tools/fetch-fonts.mjs",
     "fonts:check": "node tools/fetch-fonts.mjs --check",
     "verify": "npm run typecheck && npm run test && npm run build",
-    "verify:all": "npm run fonts:check && npm run assets:check && npm run catalog && npm run verify"
+    "verify:all": "npm run fonts:check && npm run scenes:check && npm run assets:check && npm run catalog && npm run verify"
   },
   "engines": {
     "node": ">=22.0.0 <23.0.0"

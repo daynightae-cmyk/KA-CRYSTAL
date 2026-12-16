@@ -173,10 +173,10 @@ KA-CRYSTAL/
 
 | # | العيب | الدليل | الخطورة | الوحدة المستهدفة |
 |---|---|---|---|---|
-| D1 | `getProductAnglePaths` يعلن نسخ `-1200.webp` لـ 6 منتجات (PRIORITY_A_SLUGS) **ولا وجود لأي `*-1200.webp`** | `src/data/siteData.ts:151-158` + `Get-ChildItem public/assets/products -Filter *-1200.webp` = 0 | عالية (srcset مكسور + `og:image` مفقود) | U1/U2 |
-| D2 | مشاهد `public/assets/scenes/*.png` بحجم 29.65 MB (1.6–3.2 MB لكل ملف) | §3 | عالية (LCP/perf) | U1 |
-| D3 | حزمة `crystalScene-*.js` = 833.80 kB minified / 249.93 kB gzip + تحذير Vite >500 kB | `verify-all.txt` | متوسطة | U1 |
-| D4 | قصّ Hero وHotspots خارج الشاشة عند 320px | لقطات `*-320.jpeg` | متوسطة | U1 |
+| D1 | `getProductAnglePaths` يعلن نسخ `-1200.webp` لـ 6 منتجات (PRIORITY_A_SLUGS) **ولا وجود لأي `*-1200.webp`** | `src/data/siteData.ts:151-158` + `Get-ChildItem public/assets/products -Filter *-1200.webp` = 0 | عالية (srcset مكسور + `og:image` مفقود) | ✅ U1: أُفرغت `PRIORITY_A_SLUGS` + اختبار حراسة (إنتاج masters حقيقية = U2) |
+| D2 | مشاهد `public/assets/scenes/*.png` بحجم 29.65 MB (1.6–3.2 MB لكل ملف) | §3 | عالية (LCP/perf) | ✅ U1: `tools/build-scenes.mjs` → 12 WebP = 1471.7 KB (−95%) + `--check` في CI |
+| D3 | حزمة `crystalScene-*.js` = 833.80 kB minified / 249.93 kB gzip + تحذير Vite >500 kB | `verify-all.txt` | متوسطة | U1: lazy-only (غير محمّلة أوليًا)، canvas يعمل؛ OPEN مقبول |
+| D4 | قصّ Hero وHotspots خارج الشاشة عند 320px | لقطات `*-320.jpeg` | متوسطة | ✅ U1: السبب `.btn` غير مُدرَج في `@layer` دفع زر القائمة لـ`left:-45`؛ أُصلح + 100/100 فحص استجابة |
 | D5 | `public/404.html` كان نصه العربي `????` | كان في main قبل الإصلاح | متوسطة | ✅ أُصلح في U0 |
 | D6 | 14 خطًا في `index.css` بلا ملفات woff2 | Vite font warnings | متوسطة | ✅ أُصلح في U0 |
 | D7 | `public/assets/{brand,scenes,textures}` مفقودة | build/browser 404 | عالية | ✅ أُصلح في U0 |

@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import React, { Suspense, lazy } from 'react';
-import { PRODUCTS } from './data/siteData';
 import { AppRouterProvider, useAppRouter } from './components/AppRouterContext';
 import { Layout } from './components/Layout';
 import { HomePage } from './pages/HomePage';
+import { resolveRoute } from './routes';
 
 const StorePage = lazy(() => import('./pages/StorePage').then((m) => ({ default: m.StorePage })));
 const ProductPage = lazy(() =>
@@ -43,46 +43,50 @@ function RouteFallback() {
   );
 }
 
+function renderPage(pathname: string): React.ReactNode {
+  const route = resolveRoute(pathname);
+
+  switch (route.page) {
+    case 'home':
+      return <HomePage />;
+    case 'store':
+      return <StorePage />;
+    case 'product':
+      return route.product ? (
+        <ProductPage product={route.product} />
+      ) : (
+        <NotFoundPage />
+      );
+    case 'studio':
+      return <StudioPage />;
+    case 'corporate':
+      return <CorporatePage />;
+    case 'craft':
+      return <CraftPage />;
+    case 'about':
+      return <AboutPage />;
+    case 'contact':
+      return <ContactPage />;
+    case 'privacy':
+      return <PrivacyPage />;
+    case 'terms':
+      return <TermsPage />;
+    case 'returns':
+      return <ReturnsPage />;
+    case 'faq':
+      return <FaqPage />;
+    case 'notfound':
+    default:
+      return <NotFoundPage />;
+  }
+}
+
 function PageView() {
   const { pathname } = useAppRouter();
 
-  let pageNode: React.ReactNode;
-  if (pathname === '/') {
-    pageNode = <HomePage />;
-  } else if (pathname === '/collections/') {
-    pageNode = <StorePage />;
-  } else if (pathname.startsWith('/collections/')) {
-    const parts = pathname.split('/').filter(Boolean); // ['collections', collection, slug]
-    const matched =
-      parts.length === 3
-        ? PRODUCTS.find((p) => p.collection === parts[1] && p.slug === parts[2])
-        : undefined;
-    pageNode = matched ? <ProductPage product={matched} /> : <NotFoundPage />;
-  } else if (pathname === '/studio/') {
-    pageNode = <StudioPage />;
-  } else if (pathname === '/corporate/') {
-    pageNode = <CorporatePage />;
-  } else if (pathname === '/craft/') {
-    pageNode = <CraftPage />;
-  } else if (pathname === '/about/') {
-    pageNode = <AboutPage />;
-  } else if (pathname === '/contact/') {
-    pageNode = <ContactPage />;
-  } else if (pathname === '/privacy/') {
-    pageNode = <PrivacyPage />;
-  } else if (pathname === '/terms/') {
-    pageNode = <TermsPage />;
-  } else if (pathname === '/returns/') {
-    pageNode = <ReturnsPage />;
-  } else if (pathname === '/faq/') {
-    pageNode = <FaqPage />;
-  } else {
-    pageNode = <NotFoundPage />;
-  }
-
   return (
     <Layout routeKey={pathname}>
-      <Suspense fallback={<RouteFallback />}>{pageNode}</Suspense>
+      <Suspense fallback={<RouteFallback />}>{renderPage(pathname)}</Suspense>
     </Layout>
   );
 }

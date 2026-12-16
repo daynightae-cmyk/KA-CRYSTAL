@@ -37,6 +37,9 @@ jobs:
       - name: Verify self-hosted font assets
         run: node tools/fetch-fonts.mjs --check
 
+      - name: Verify optimised scene assets
+        run: node tools/build-scenes.mjs --check
+
       - name: Verify public asset paths
         run: node tools/link-assets.mjs --check
 

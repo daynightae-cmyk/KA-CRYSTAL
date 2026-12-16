@@ -59,7 +59,7 @@ export const HomePage: React.FC = () => {
           decoding="async"
           width={2048}
           height={1152}
-          className="absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none"
+          className="ka-hero-media absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none"
         />
         {/* Measured scrim protecting the left-side typography */}
         <div
@@ -82,7 +82,7 @@ export const HomePage: React.FC = () => {
               className="font-ar-display text-[#F7F2E8] leading-[1.35] text-balance m-0"
               style={{ fontSize: 'clamp(36px, 4.6vw, 72px)' }}
             >
-              ذكرياتٌ محفورةٌ في الضوء.
+              ذكرياتٌ محفورةٌ <span className="ka-gold-shimmer">في الضوء.</span>
             </h1>
 
             <p className="text-[#E8EDF2]/80 text-base md:text-lg max-w-md leading-relaxed pt-1">

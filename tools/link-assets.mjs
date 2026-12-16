@@ -3,9 +3,9 @@
  * KA CRYSTAL — Deterministic Asset Linker
  *
  * The AI Studio design deliverable landed in `public/assets/aistudio/` with
- * hash-suffixed filenames (`S01_Cover_244b6a54.png`). The application code
- * and the asset manifest both reference stable, hash-free public paths
- * (`/assets/scenes/S01_Cover.png`).
+ * hash-suffixed filenames. The application code and the asset manifest both
+ * reference stable, hash-free public paths (brand marks, OG image, textures).
+ * Optimised scene WebPs are produced separately by `tools/build-scenes.mjs`.
  *
  * This tool materialises the stable public paths from the canonical
  * AI Studio sources. It runs in two modes:
@@ -37,18 +37,6 @@ const ASSET_MAP = {
   'assets/brand/logo_symbol_white.png': 'logo_symbol_white_c707273d.png',
   'assets/brand/logo_lockup_horizontal.png': 'logo_lockup_horizontal_acc374bb.png',
   'assets/brand/logo_lockup_stacked.png': 'logo_lockup_stacked_d0273f64.png',
-  'assets/scenes/S01_Cover.png': 'S01_Cover_244b6a54.png',
-  'assets/scenes/S02_BigIdea.png': 'S02_BigIdea_cd58befb.png',
-  'assets/scenes/S03_Atelier.png': 'S03_Atelier_6175cb61.png',
-  'assets/scenes/S04_Opportunity.png': 'S04_Opportunity_addb1175.png',
-  'assets/scenes/S05_Universe.png': 'S05_Universe_5b97a7db.png',
-  'assets/scenes/S06_Craft.png': 'S06_Craft_f49242e2.png',
-  'assets/scenes/S07_Collections.png': 'S07_Collections_9a266df4.png',
-  'assets/scenes/S08_HeroPiece.png': 'S08_HeroPiece_faa9770f.png',
-  'assets/scenes/S09_Ecosystem.png': 'S09_Ecosystem_b361dac4.png',
-  'assets/scenes/S11_ARPreview.png': 'S11_ARPreview_2566dbfc.png',
-  'assets/scenes/S12_Journey.png': 'S12_Journey_7179530c.png',
-  'assets/scenes/S14_GiftBuilder.png': 'S14_GiftBuilder_00b5396f.png',
   'assets/textures/big-idea-fade.webp': 'big-idea-fade-bb6afe74e8f3_bb6afe74.webp',
   'assets/textures/closing-fade.webp': 'closing-fade-8a6ed63b106f_8a6ed63b.webp',
   'assets/textures/evolution-seam.webp': 'evolution-seam-c20334d380ae_c20334d3.webp',

@@ -78,28 +78,37 @@ export interface OccasionItem {
   ar: string;
 }
 
-export const PRIORITY_A_SLUGS = new Set([
-  'led-crystal-facet-130',
-  'crystal-block-130',
-  'crystal-heart-80',
-  'car-crystal-mini',
-  'keychain-crystal-mini',
-  'corporate-award-apex',
-]);
+/**
+ * Slugs that have real 1200px master renders (`<angle>-1200.webp`) committed
+ * under `public/assets/products/<slug>/`.
+ *
+ * The current bake committed in the repo ships 600x750 renders only — zero
+ * `*-1200.webp` files exist. Advertising masters that are not on disk broke
+ * the product `srcset` (404 on the 1200w candidate) and left `og:image`
+ * pointing at a missing file. Until real masters are baked, this set stays
+ * empty and consumers fall back to the 600px render. The route/data test
+ * asserts that every slug listed here has all four master files on disk.
+ */
+export const PRIORITY_A_SLUGS = new Set<string>([]);
 
+/**
+ * Logical scene keys (kept stable for callers) -> optimised public WebP paths.
+ * Scenes are generated from `public/assets/aistudio/*.png` by
+ * `tools/build-scenes.mjs` (2048x1152, ~30 MB PNG -> ~1.4 MB WebP total).
+ */
 export const SCENE_ASSETS: Record<string, string> = {
-  'assets/scenes/S01_Cover.png': '/assets/scenes/S01_Cover.png',
-  'assets/scenes/S02_BigIdea.png': '/assets/scenes/S02_BigIdea.png',
-  'assets/scenes/S03_Atelier.png': '/assets/scenes/S03_Atelier.png',
-  'assets/scenes/S04_Opportunity.png': '/assets/scenes/S04_Opportunity.png',
-  'assets/scenes/S05_Universe.png': '/assets/scenes/S05_Universe.png',
-  'assets/scenes/S06_Craft.png': '/assets/scenes/S06_Craft.png',
-  'assets/scenes/S07_Collections.png': '/assets/scenes/S07_Collections.png',
-  'assets/scenes/S08_HeroPiece.png': '/assets/scenes/S08_HeroPiece.png',
-  'assets/scenes/S09_Ecosystem.png': '/assets/scenes/S09_Ecosystem.png',
-  'assets/scenes/S11_ARPreview.png': '/assets/scenes/S11_ARPreview.png',
-  'assets/scenes/S12_Journey.png': '/assets/scenes/S12_Journey.png',
-  'assets/scenes/S14_GiftBuilder.png': '/assets/scenes/S14_GiftBuilder.png',
+  'assets/scenes/S01_Cover.png': '/assets/scenes/S01_Cover.webp',
+  'assets/scenes/S02_BigIdea.png': '/assets/scenes/S02_BigIdea.webp',
+  'assets/scenes/S03_Atelier.png': '/assets/scenes/S03_Atelier.webp',
+  'assets/scenes/S04_Opportunity.png': '/assets/scenes/S04_Opportunity.webp',
+  'assets/scenes/S05_Universe.png': '/assets/scenes/S05_Universe.webp',
+  'assets/scenes/S06_Craft.png': '/assets/scenes/S06_Craft.webp',
+  'assets/scenes/S07_Collections.png': '/assets/scenes/S07_Collections.webp',
+  'assets/scenes/S08_HeroPiece.png': '/assets/scenes/S08_HeroPiece.webp',
+  'assets/scenes/S09_Ecosystem.png': '/assets/scenes/S09_Ecosystem.webp',
+  'assets/scenes/S11_ARPreview.png': '/assets/scenes/S11_ARPreview.webp',
+  'assets/scenes/S12_Journey.png': '/assets/scenes/S12_Journey.webp',
+  'assets/scenes/S14_GiftBuilder.png': '/assets/scenes/S14_GiftBuilder.webp',
   'assets/textures/closing-fade.webp': '/assets/textures/closing-fade.webp',
   'assets/textures/big-idea-fade.webp': '/assets/textures/big-idea-fade.webp',
   'assets/textures/evolution-seam.webp': '/assets/textures/evolution-seam.webp',

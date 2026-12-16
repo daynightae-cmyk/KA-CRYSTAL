@@ -1004,3 +1004,60 @@ img {
     scroll-behavior: auto;
   }
 }
+
+/* ==========================================================================
+   Hero Signature Motion — Light drifting through crystal (U1)
+   ========================================================================== */
+@keyframes ka-hero-drift {
+  from {
+    transform: scale(1.055);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes ka-gold-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+.ka-hero-media {
+  transform-origin: 70% 50%;
+  animation: ka-hero-drift 16s var(--ease-lux) both;
+  will-change: transform;
+}
+
+.ka-gold-shimmer {
+  color: var(--gold-light);
+  background-image: linear-gradient(
+    100deg,
+    #c8a96a 0%,
+    #f1dca8 26%,
+    #fff6dd 42%,
+    #f1dca8 58%,
+    #c8a96a 100%
+  );
+  background-size: 220% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: ka-gold-shimmer 7.5s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ka-hero-media,
+  .ka-gold-shimmer {
+    animation: none !important;
+    transform: none !important;
+  }
+  .ka-gold-shimmer {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}

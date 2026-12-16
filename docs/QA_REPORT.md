@@ -4,6 +4,46 @@
 
 ---
 
+## Revision 3 — U1 (2026-12-17) — Product foundation
+
+**Commit baseline:** `98ec843` (main = origin/main قبل U1) → commit U1 التالي في السجل.
+
+### 3.1 ما نُفِّذ (IMPLEMENTED) وما تحقّق (VERIFIED)
+
+| البند | التغيير | النتيجة | التصنيف |
+|---|---|---|---|
+| D4 — زر القائمة مقطوع على 320px | سبب الجذر: `.btn` في `src/index.css` غير مُدرَج في `@layer` فيتغلّب على `hidden sm:inline-flex`، فيبقى زر CTA ظاهرًا ويدفع زر القائمة خارج الشاشة (`left:-45`). الحل: `<span className="hidden sm:block">` يلف زر CTA في `Layout.tsx` (التحكم في الظهور للأب وليس لـ`.btn`). | زر القائمة 44×44 ظاهر وقابل للضغط على 320→1024؛ CTA يظهر من 640 فأعلى | ✅ VERIFIED (مصفوفة 100 فحص، 0 إخفاق) |
+| D4 — ادعاء «Hotspots خارج الشاشة» | أُعيد الفحص: إحداثيات `HOTSPOTS` داخل `viewBox 420×310`، والمشكلة كانت زر القائمة خارج الشاشة | لا يوجد overflow أفقي في أي صفحة | ✅ مُغلَق |
+| D1 — `*-1200.webp` وهمية | `PRIORITY_A_SLUGS` أصبحت فارغة (`new Set<string>([])`) وتعليق يشرح السبب؛ لا srcset ولا `og:image` يشير إلى ملف غير موجود | اختبار `advertised 1200px masters actually exist` يفشل لو عاد الادعاء بلا ملفات | ✅ VERIFIED (إصلاح بيانات؛ إنتاج master حقيقي في U2) |
+| D2 — مشاهد PNG 29.65 MB | `tools/build-scenes.mjs`: يحوّل 12 مشهد 2048×1152 من `public/assets/aistudio/*.png` إلى WebP (quality 80، preset picture) بميزانية 700 KB/ملف و4.5 MB إجمالي؛ `--check` في CI؛ حُذفت نسخ PNG من `public/assets/scenes/` (المصادر باقية في `aistudio/`) | 12 WebP = **1471.7 KB** بدل ~30.3 MB (**−95%**)؛ S01: 3086.9 → 172.9 KB | ✅ VERIFIED |
+| D3 — حزمة three.js 833.80 kB | تتطلب WebGLRenderer/PMREM/Materials وهي lazy ولا تُحمَّل إلا عند الاقتراب من العارض (`CrystalViewport3D` dynamic import)؛ `index-*.js` 286.10 kB (gzip 86.75 kB) | Canvas يعمل على `/craft/` (263×197) بلا أخطاء console | OPEN (مقبول مؤقتًا — ليست في الحزمة الأولية) |
+| تنظيم التوجيه | `src/routes.ts` مصدر واحد لجدول المسارات (`resolveRoute` / `productPath`) و`App.tsx` يُرسم منه | لا تغيير سلوك + قابلية اختبار | ✅ VERIFIED |
+| اختبارات حراسة جديدة | `src/utils/routes.test.ts`: 8 اختبارات (كل الروابط الثابتة، 17 منتجًا، تطبيع الشرطة المائلة، مسارات 404، روابط التنقل، sitemap بلا روابط ميتة، صدق masters، وجود 4 زوايا 600px لكل منتج) | **30 pass / 0 fail** (كانت 22) | ✅ VERIFIED |
+| لمسة بصرية | تدرّج ذهبي متحرك على «في الضوء.» في H1 الرئيسي (`ka-gold-shimmer`) + انزياح بطيء للمشهد (`ka-hero-drift`) مع احترام `prefers-reduced-motion` | يظهر في لقطة 320px؛ يُعطَّل تلقائيًا مع تقليل الحركة | TESTED بصريًا (لقطة) |
+| حالة التنقل في قائمة الجوال | `aria-current="page"` للرابط النشط داخل حوار الجوال | TESTED في المتصفح | TESTED |
+
+### 3.2 gates الفعلية (2026-12-17)
+
+| البوابة | النتيجة | Exit | الدليل |
+|---|---|---|---|
+| `npm run verify:all` (fonts → scenes → assets → catalog → tsc → tests → build) | ✅ 14/14 خط، 12/12 مشهد WebP، 20/20 أصل، 6/17/6 كتالوج، 0 type errors، **30 pass / 0 fail**، build ✓ 1.19s | **0** | `docs/evidence/u1/verify-all.txt` |
+| مصفوفة الاستجابة (10 مسارات × 10 عروض 1920→320) | ✅ 100/100 بلا overflow ولا عناصر مقصوصة | — | `docs/evidence/u1/runtime-matrix.txt` |
+| حوار قائمة الجوال (فتح/Esc/تركيز/`inert`) | ✅ يعمل ويعيد التركيز للزر | — | نفس الملف |
+| 13 صفحة (تحميل فعلي) | ✅ H1 واحد، 0 صور مكسورة، 0 أخطاء console | — | نفس الملف |
+| WebGL viewer `/craft/` | ✅ canvas يعمل | — | نفس الملف |
+
+### 3.3 أدلة بصرية
+
+`docs/evidence/u1/`: `home-320-after.jpeg`، `menu-open-320.jpeg`، `store-320-after.jpeg`، `product-320-after.jpeg`، `craft-320-after.jpeg` (320×904 حقيقية).
+
+### 3.4 المتبقي المفتوح بعد U1
+
+- D3 (three.js lazy chunk 249.93 kB gzip) — قابل للتحسين لاحقًا؛ غير حاجز.
+- D10 (لا توجد رندرات 1200px؛ الموجود 600×750) — U2 (bake masters حقيقية أو الإبقاء على 600px).
+- الميزات التالية: U2 كتالوج/تجربة منتج، U3 استوديو، U4 استفسار/شركات، U5+ تكامل backend (BLOCKED بلا خدمات).
+
+---
+
 ## Revision 2 — U0 (2026-12-17) — Forensics + CI repair + baseline QA
 
 **Commit baseline:** `88899b6dc2e30ee9a3ee0af2941f4cab993ce7d6` (main = origin/main قبل U0)

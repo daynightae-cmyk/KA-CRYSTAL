@@ -1,0 +1,47 @@
+KA CRYSTAL — U1 runtime verification evidence (real browser session, 2026-12-17)
+
+Server: Vite dev http://127.0.0.1:3000 (canonical checkout K:\Knoux Projects\KA-CRYSTAL)
+Method: in-origin iframes at fixed widths inside the live browser tab; every route loaded from the dev server
+(not mocked). All queries run via DOM APIs in the real Chromium engine.
+
+1) Responsive matrix — 10 routes x 10 widths = 100 checks
+Routes: / , /collections/ , /collections/blocks/crystal-block-130/ , /studio/ , /corporate/ ,
+        /craft/ , /about/ , /contact/ , /faq/ , /nope/
+Widths: 1920, 1440, 1280, 1024, 834, 768, 430, 390, 360, 320 (height 900, DPR 1)
+Assertions per cell:
+  - document.documentElement.scrollWidth <= width + 1   (no horizontal overflow)
+  - exactly one visible H1 in main
+  - mobile menu trigger (button[aria-controls="mobile-nav-dialog"]) is 44x44 and fully inside viewport at < 1024
+  - header CTA ("ابدأ ذكراك") hidden at < 640, visible and inside viewport at >= 640
+  - desktop nav visible at >= 1024, hidden below
+  - no unclipped element with width/height > 0 whose box leaves the viewport horizontally
+Result: total=100 badCount=0
+  sample 320:  scrollW=305, triggerVisible=true, ctaVisible=false, navVisible=false, overflow=false
+  sample 1440: scrollW=1425, triggerVisible=false, ctaVisible=true, navVisible=true, overflow=false
+
+2) Mobile navigation dialog (320px live page)
+  open  -> #mobile-nav-dialog present, role=dialog aria-modal=true, body overflow=hidden,
+           header inert=true, main inert=true, focus inside dialog on close button, 9 focusables
+  Esc   -> dialog removed, body overflow restored, focus returned to menu trigger
+  |a[aria-current] reflects active route in the dialog
+
+3) Route smoke (13 page loads, real navigation, fresh load each)
+  / , /collections/ , /collections/blocks/crystal-block-130/ , /studio/ , /corporate/ , /craft/ ,
+  /about/ , /contact/ , /faq/ , /privacy/ , /terms/ , /returns/ , /nope/
+  Result: all render with 1 H1, 0 broken images, 0 console errors, 0 horizontal overflow.
+  Home images: 10 loop-verified complete (naturalWidth > 0); Hero currentSrc = /assets/scenes/S01_Cover.webp (2048x1152 natural).
+
+4) WebGL crystal viewer (lazy chunk, /craft/)
+  After scrolling to the viewer: canvas present (263x197 backing store), 0 console errors.
+  crystalScene chunk (three.js, 833.80 kB / 249.93 kB gzip) remains lazy-loaded and is NOT in the initial bundle.
+
+5) Screenshots (320x904 JPEG, captured in same session after U1 changes)
+  docs/evidence/u1/home-320-after.jpeg
+  docs/evidence/u1/menu-open-320.jpeg
+  docs/evidence/u1/store-320-after.jpeg
+  docs/evidence/u1/product-320-after.jpeg
+  docs/evidence/u1/craft-320-after.jpeg
+
+6) Node gates — see verify-all.txt in this folder (npm run verify:all, exit 0)
+  fonts:check 14/14 | scenes:check 12 WebP, 1471.7 KB (was 12 PNG, ~30.3 MB) | assets:check 20/20 | catalog 6/17/6
+  tsc 0 errors | tests 30 pass / 0 fail (12 logic + 10 install integrity + 8 route/asset guards) | vite build OK

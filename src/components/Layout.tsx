@@ -163,12 +163,17 @@ export const Layout: React.FC<LayoutProps> = ({ children, routeKey }) => {
 
           {/* Primary Header CTA + Mobile Menu Trigger */}
           <div className="flex items-center gap-3 shrink-0">
-            <AppLink
-              to={SITE_INFO.nav_cta.href}
-              className="btn btn--ghost btn--sm hidden sm:inline-flex"
-            >
-              {SITE_INFO.nav_cta.ar}
-            </AppLink>
+            {/* The wrapper (not `.btn`) owns the responsive visibility: `.btn` is
+                unlayered custom CSS and would otherwise override the `hidden` utility,
+                pushing the menu trigger off-screen on 320px viewports. */}
+            <span className="hidden sm:block">
+              <AppLink
+                to={SITE_INFO.nav_cta.href}
+                className="btn btn--ghost btn--sm"
+              >
+                {SITE_INFO.nav_cta.ar}
+              </AppLink>
+            </span>
 
             <button
               ref={mobileMenuTriggerRef}
@@ -217,18 +222,27 @@ export const Layout: React.FC<LayoutProps> = ({ children, routeKey }) => {
           </div>
 
           <nav aria-label="روابط الجوال" className="flex flex-col gap-4 my-auto py-8">
-            {SITE_INFO.nav.map((item) => (
-              <AppLink
-                key={item.id}
-                to={item.href}
-                className="font-ar-display text-3xl text-[#F7F2E8] hover:text-[#F1DCA8] py-2 border-b border-[rgba(200,169,106,0.14)]"
-              >
-                {item.ar}
-              </AppLink>
-            ))}
+            {SITE_INFO.nav.map((item) => {
+              const active = isNavActive(item.href);
+              return (
+                <AppLink
+                  key={item.id}
+                  to={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`font-ar-display text-3xl py-2 border-b border-[rgba(200,169,106,0.14)] ${
+                    active ? 'text-[#F1DCA8]' : 'text-[#F7F2E8] hover:text-[#F1DCA8]'
+                  }`}
+                >
+                  {item.ar}
+                </AppLink>
+              );
+            })}
             <AppLink
               to="/faq/"
-              className="font-ar-display text-2xl text-[#E8EDF2]/80 hover:text-[#F1DCA8] py-2 border-b border-[rgba(200,169,106,0.14)]"
+              aria-current={isNavActive('/faq/') ? 'page' : undefined}
+              className={`font-ar-display text-2xl py-2 border-b border-[rgba(200,169,106,0.14)] ${
+                isNavActive('/faq/') ? 'text-[#F1DCA8]' : 'text-[#E8EDF2]/80 hover:text-[#F1DCA8]'
+              }`}
             >
               الأسئلة الشائعة
             </AppLink>
