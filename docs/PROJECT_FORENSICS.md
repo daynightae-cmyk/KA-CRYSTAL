@@ -220,8 +220,12 @@ $ npm run verify:all                                   # exit 0
 
 ---
 
-## 10. ما لم يُثبَت بعد في U0 (بأمانة)
+## 10. إغلاق U0 على GitHub (مُتحقَّق)
 
-- **CI على GitHub بعد الدفع:** لم يُشغَّل بعد وقت كتابة هذا الملف؛ يُسجَّل الرقم والنتيجة بعد الدفع والتحقق من `origin/main` SHA.
-- **Deploy job:** يعتمد على GitHub Pages environment وقد يتطلب إعدادًا من إعدادات المستودع (يُتحقق منه بعد أول run).
-- **بند U0 «CI build and deploy jobs pass»:** يُغلق فقط بعد رؤية Run أخضر فعلي.
+- **Commit:** `056e67f33aa3d0ac3aba9069de4359ca7eacfce2` — `chore(u0): repair CI npm install, pin Node 22, self-host fonts/assets, add baseline evidence`.
+- **Push:** `88899b6..056e67f  main -> main` ثم `git fetch origin` أكّد `local main == origin/main`.
+- **CI run:** [49930507450](https://github.com/daynightae-cmyk/KA-CRYSTAL/actions/runs/49930507450) — `build` ✅ و`deploy` ✅.
+  - المحاولة الأولى فشلت عند خطوة `Configure Pages` (`Not Found` — GitHub Pages لم يكن مُفعَّلًا في المستودع أصلًا)، بينما نجحت كل خطوات البناء (npm ci / fonts / assets / catalog / verify).
+  - أُفعِل GitHub Pages عبر API بنمط `build_type=workflow` (المستودع عام والحساب Admin)، ثم أُعيد تشغيل الـ run المكسور بنجاح.
+- **الموقع المنشور:** `https://daynightae-cmyk.github.io/KA-CRYSTAL/` → HTTP 200، و`<title>` المرفوع مطابق للمصدر بترميز UTF-8 سليم.
+- **قبول U0:** lockfile موحّد ✅، CI build + deploy ناجحان ✅، local/CI commands متطابقة ✅، `origin/main` SHA مُتحقَّق ✅.

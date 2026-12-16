@@ -61,10 +61,13 @@
 
 | الحدث | SHA / URL | الحالة |
 |---|---|---|
-| U0 commit على local main | (يُملأ بعد الـ commit) | PENDING |
-| Push إلى origin/main | (يُملأ) | PENDING |
-| CI run على GitHub | (يُملأ) | PENDING |
-| Deploy job (GitHub Pages) | (يُملأ) | PENDING |
+| U0 commit على local main | `056e67f33aa3d0ac3aba9069de4359ca7eacfce2` | ✅ |
+| Push إلى origin/main | `88899b6..056e67f main -> main` (local == origin/main بعد fetch) | ✅ |
+| CI run على GitHub | [run 49930507450](https://github.com/daynightae-cmyk/KA-CRYSTAL/actions/runs/49930507450) — **build ✅ / deploy ✅** | ✅ |
+| GitHub Pages | تم تفعيله بنمط `build_type=workflow` (المستودع لم يكن يملك Pages site ⇒ أول محاولة فشلت عند `Configure Pages` بـ 404) | ✅ |
+| الموقع المنشور | `https://daynightae-cmyk.github.io/KA-CRYSTAL/` → HTTP 200، `<title>` مطابق للمصدر UTF-8 | ✅ VERIFIED |
+
+> ملاحظة: خطوات CI التي نجحت فعليًا في run 49930507450: Checkout → Setup Node.js (`.nvmrc`) → `npm ci` → fonts check → assets check → catalog → `GITHUB_PAGES=true npm run verify` → configure-pages → upload-artifact → deploy-pages.
 
 ### 2.7 عناصر تتطلب اعتماد المالك (لا تُدّعى كمكتملة)
 
