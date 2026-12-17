@@ -327,6 +327,9 @@ export const Layout: React.FC<LayoutProps> = ({ children, routeKey }) => {
         {children}
       </main>
 
+      {/* Cinematic film grain veil (desktop only, purely decorative) */}
+      <div aria-hidden="true" className="ka-grain hidden md:block" />
+
       {/* Unified Footer */}
       <footer
         ref={footerRef}

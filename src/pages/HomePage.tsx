@@ -7,6 +7,7 @@ import {
   resolveSceneAsset,
 } from '../data/siteData';
 import { AppLink, useAppRouter } from '../components/AppRouterContext';
+import { GoldDustField } from '../components/GoldDustField';
 import { SplashIntro } from '../components/SplashIntro';
 import { usePageMeta } from '../seo/usePageMeta';
 
@@ -29,6 +30,13 @@ export const HomePage: React.FC = () => {
 
   const heroPiece = PRODUCTS.find((p) => p.slug === 'led-crystal-facet-130') ?? PRODUCTS[12];
   const activeCollection = COLLECTIONS.find((c) => c.id === hoveredCollection);
+
+  /** Tracks the pointer inside a .ka-spotlight element for the gold glow. */
+  const trackSpotlight = (e: React.PointerEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--spot-x', `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty('--spot-y', `${e.clientY - rect.top}px`);
+  };
 
   const handleTeaserFile = (file: File | null) => {
     if (!file) return;
@@ -70,6 +78,8 @@ export const HomePage: React.FC = () => {
               'linear-gradient(90deg, rgba(5,5,6,0.92) 0%, rgba(5,5,6,0.74) 42%, rgba(5,5,6,0.18) 72%, rgba(5,5,6,0.35) 100%), linear-gradient(180deg, rgba(5,5,6,0.55) 0%, transparent 25%, transparent 75%, rgba(5,5,6,0.85) 100%)',
           }}
         />
+        {/* Ambient gold dust drifting through the hero light */}
+        <GoldDustField className="absolute inset-0" testId="hero-gold-dust" />
 
         {/* In RTL grid, justify-end places this block cleanly over the dark LEFT side */}
         <div className="ka-container relative z-10 pt-24 pb-16 flex justify-end">
@@ -564,7 +574,8 @@ export const HomePage: React.FC = () => {
         <div className="ka-container grid grid-cols-1 lg:grid-cols-12 gap-6" data-reveal>
           <AppLink
             to="/collections/"
-            className="lg:col-span-7 group relative min-h-[42svh] lg:min-h-[62svh] flex items-end p-8 md:p-12 border border-[rgba(200,169,106,0.2)] hover:border-[#C8A96A] rounded-[2px] overflow-hidden transition-colors duration-500"
+            onPointerMove={trackSpotlight}
+            className="ka-spotlight lg:col-span-7 group relative min-h-[42svh] lg:min-h-[62svh] flex items-end p-8 md:p-12 border border-[rgba(200,169,106,0.2)] hover:border-[#C8A96A] rounded-[2px] overflow-hidden transition-colors duration-500"
           >
             <img
               src={resolveSceneAsset('assets/scenes/S07_Collections.png')}
@@ -591,7 +602,8 @@ export const HomePage: React.FC = () => {
 
           <AppLink
             to="/corporate/"
-            className="lg:col-span-5 group relative min-h-[42svh] lg:min-h-[62svh] flex items-end p-8 md:p-12 border border-[rgba(200,169,106,0.2)] hover:border-[#C8A96A] rounded-[2px] overflow-hidden transition-colors duration-500"
+            onPointerMove={trackSpotlight}
+            className="ka-spotlight lg:col-span-5 group relative min-h-[42svh] lg:min-h-[62svh] flex items-end p-8 md:p-12 border border-[rgba(200,169,106,0.2)] hover:border-[#C8A96A] rounded-[2px] overflow-hidden transition-colors duration-500"
           >
             <img
               src={resolveSceneAsset('assets/scenes/S09_Ecosystem.png')}
@@ -673,6 +685,8 @@ export const HomePage: React.FC = () => {
           aria-hidden="true"
           className="absolute inset-0 bg-gradient-to-t from-[#050506] via-[#050506]/45 to-[#050506]/85"
         />
+        {/* Closing-plate ember dust rising toward the next chapter */}
+        <GoldDustField className="absolute inset-0" density={0.00006} testId="closing-gold-dust" />
 
         <div className="ka-container relative z-10 text-center space-y-8" data-reveal>
           <span className="font-en-label text-xs tracking-[0.26em] text-[#C8A96A] uppercase block">
