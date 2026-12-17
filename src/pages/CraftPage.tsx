@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { resolveSceneAsset } from '../data/siteData';
 import { AppLink } from '../components/AppRouterContext';
+import { GoldDustField } from '../components/GoldDustField';
 import { CrystalViewport3D } from '../components/CrystalViewport3D';
 import { CRYSTAL_MODEL_SPECS, CrystalModelId } from '../three/crystalModelSpecs';
 import { usePageMeta } from '../seo/usePageMeta';
@@ -95,16 +96,18 @@ export const CraftPage: React.FC = () => {
               'linear-gradient(90deg, rgba(5,5,6,0.94) 0%, rgba(5,5,6,0.74) 46%, rgba(5,5,6,0.22) 100%)',
           }}
         />
+        {/* Sparse gold dust drifting through the craft plate light */}
+        <GoldDustField className="absolute inset-0" density={0.00005} testId="craft-gold-dust" />
         <div className="ka-container relative z-10 py-24 flex justify-end">
           <div className="w-full lg:w-[42%] space-y-5">
-            <span className="eyebrow">THE CRAFT</span>
+            <span className="ka-hero-rise eyebrow" style={{ '--rise-delay': '150ms' } as React.CSSProperties}>THE CRAFT</span>
             <h1
-              className="font-ar-display text-[#F7F2E8] leading-[1.3] m-0"
-              style={{ fontSize: 'clamp(32px, 4.2vw, 60px)' }}
+              className="ka-hero-rise font-ar-display text-[#F7F2E8] leading-[1.3] m-0"
+              style={{ fontSize: 'clamp(32px, 4.2vw, 60px)', '--rise-delay': '320ms' } as React.CSSProperties}
             >
               دقةٌ تحت السطح… يكشفها الضوء.
             </h1>
-            <p className="text-base md:text-lg text-[#E8EDF2]/75 m-0">
+            <p className="ka-hero-rise text-base md:text-lg text-[#E8EDF2]/75 m-0" style={{ '--rise-delay': '500ms' } as React.CSSProperties}>
               ملايين النقاط… داخل الزجاج، لا على سطحه.
             </p>
           </div>

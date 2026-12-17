@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { CopyIcon, DownloadIcon, MailIcon } from '../components/Icons';
 import { MailDraftPanel } from '../components/MailDraftPanel';
+import { GoldDustField } from '../components/GoldDustField';
 import { PACKAGES, PACKAGES_META, resolveSceneAsset } from '../data/siteData';
 import {
   LEAD_LIMITS,
@@ -251,15 +252,17 @@ export const CorporatePage: React.FC = () => {
               'linear-gradient(180deg, rgba(5,5,6,0.82) 0%, rgba(5,5,6,0.45) 45%, rgba(5,5,6,0.96) 100%)',
           }}
         />
+        {/* Sparse gold dust over the corporate ecosystem plate */}
+        <GoldDustField className="absolute inset-0" density={0.00005} testId="corporate-gold-dust" />
         <div className="ka-container relative z-10 space-y-6">
-          <span className="eyebrow">CORPORATE GIFTING</span>
+          <span className="ka-hero-rise eyebrow" style={{ '--rise-delay': '150ms' } as React.CSSProperties}>CORPORATE GIFTING</span>
           <h1
-            className="font-ar-display text-[#F7F2E8] leading-[1.1] m-0"
-            style={{ fontSize: 'clamp(36px, 5vw, 70px)' }}
+            className="ka-hero-rise font-ar-display text-[#F7F2E8] leading-[1.1] m-0"
+            style={{ fontSize: 'clamp(36px, 5vw, 70px)', '--rise-delay': '320ms' } as React.CSSProperties}
           >
             ذكريات… بحجم علامتك.
           </h1>
-          <p className="text-base md:text-lg text-[#E8EDF2]/80 m-0">
+          <p className="ka-hero-rise text-base md:text-lg text-[#E8EDF2]/80 m-0" style={{ '--rise-delay': '500ms' } as React.CSSProperties}>
             من هدية واحدة… إلى ألف.
           </p>
           <div className="flex flex-wrap gap-2 pt-2 text-xs text-[#E8EDF2]/70">
