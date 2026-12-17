@@ -1378,3 +1378,25 @@ canvas[data-testid$='gold-dust'] {
     transform: none;
   }
 }
+
+/* --- V4 — Store hero: divider draw-in --- */
+@keyframes ka-divider-draw {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+.ka-divider-draw {
+  transform-origin: center;
+  animation: ka-divider-draw 1.3s var(--ease-lux) 0.55s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ka-divider-draw {
+    animation: none !important;
+    transform: none !important;
+  }
+}

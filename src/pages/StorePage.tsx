@@ -14,6 +14,7 @@ import {
 import { SortOption, computeBlockPriceForMm } from '../utils/logic';
 import { filterCatalog } from '../utils/catalogSearch';
 import { AppLink, useAppRouter } from '../components/AppRouterContext';
+import { GoldDustField } from '../components/GoldDustField';
 import { CloseIcon, SearchIcon } from '../components/Icons';
 import { SampleRotator } from '../components/SampleRotator';
 import { MultiAngleCard } from '../components/MultiAngleCard';
@@ -143,19 +144,21 @@ export const StorePage: React.FC = () => {
               'radial-gradient(ellipse 85% 75% at 50% 45%, rgba(5,5,6,0.38) 0%, rgba(5,5,6,0.86) 76%, #050506 100%)',
           }}
         />
+        {/* Sparse gold dust drifting over the display room */}
+        <GoldDustField className="absolute inset-0" density={0.00005} testId="store-gold-dust" />
         <div className="ka-container relative z-10 max-w-3xl mx-auto text-center space-y-5">
-          <span className="eyebrow justify-center">THE STORE</span>
+          <span className="ka-hero-rise eyebrow justify-center" style={{ '--rise-delay': '150ms' } as React.CSSProperties}>THE STORE</span>
           <h1
-            className="font-ar-display text-[#F7F2E8] leading-[1.2] m-0"
-            style={{ fontSize: 'clamp(36px, 4.6vw, 66px)' }}
+            className="ka-hero-rise font-ar-display text-[#F7F2E8] leading-[1.2] m-0"
+            style={{ fontSize: 'clamp(36px, 4.6vw, 66px)', '--rise-delay': '320ms' } as React.CSSProperties}
           >
             لكل شكل… معنى.
           </h1>
-          <p className="text-[#E8EDF2]/80 text-base md:text-lg m-0">
+          <p className="ka-hero-rise text-[#E8EDF2]/80 text-base md:text-lg m-0" style={{ '--rise-delay': '500ms' } as React.CSSProperties}>
             سبعة عشر شكلًا… كلٌّ منها يحمل ذكرى مختلفة.
           </p>
-          <div className="w-[40%] max-w-[260px] h-[1px] bg-[#C8A96A]/70 mx-auto" aria-hidden="true" />
-          <p className="text-[11px] text-[#C8A96A]/85 m-0">
+          <div className="ka-divider-draw w-[40%] max-w-[260px] h-[1px] bg-[#C8A96A]/70 mx-auto" aria-hidden="true" />
+          <p className="ka-hero-rise text-[11px] text-[#C8A96A]/85 m-0" style={{ '--rise-delay': '750ms' } as React.CSSProperties}>
             <span className="num-tabular">17</span> قطعة · <span className="num-tabular">6</span> مجموعات
           </p>
         </div>
