@@ -141,6 +141,16 @@ export const MultiAngleCard: React.FC<MultiAngleCardProps> = ({
           </>
         )}
 
+        {/* Three-frame angle rail mirrors the active product view on fine pointers. */}
+        <div className="product-card__angle-rail" aria-hidden="true">
+          {[0, 1, 2].map((angle) => (
+            <span
+              key={angle}
+              className={`product-card__angle-segment ${activeAngleIdx === angle ? 'is-active' : ''}`}
+            />
+          ))}
+        </div>
+
         <div className="product-card__sweep" aria-hidden="true" />
 
         {product.badge_ar && (

@@ -511,6 +511,41 @@ img {
   object-fit: cover;
   transform: scale(1);
 }
+.product-card__angle-rail {
+  position: absolute;
+  z-index: 5;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  direction: ltr;
+  gap: 4px;
+  width: 54px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 260ms var(--ease-lux), transform 260ms var(--ease-lux);
+  pointer-events: none;
+}
+.product-card__angle-segment {
+  display: block;
+  flex: 1;
+  height: 2px;
+  background: rgba(247, 242, 232, 0.42);
+  transition: background-color 180ms var(--ease-lux), box-shadow 180ms var(--ease-lux);
+}
+.product-card__angle-segment.is-active {
+  background: var(--gold-light);
+  box-shadow: 0 0 8px rgba(241, 220, 168, 0.7);
+}
+.product-card:hover .product-card__angle-rail,
+.product-card:focus-visible .product-card__angle-rail {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (hover: none), (pointer: coarse) {
+  .product-card__angle-rail {
+    display: none;
+  }
+}
 .product-card__sweep {
   position: absolute;
   inset: 0;
