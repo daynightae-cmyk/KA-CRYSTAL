@@ -84,22 +84,22 @@ export const HomePage: React.FC = () => {
         {/* In RTL grid, justify-end places this block cleanly over the dark LEFT side */}
         <div className="ka-container relative z-10 pt-24 pb-16 flex justify-end">
           <div className="w-full lg:w-[40%] max-w-[540px] text-right space-y-5">
-            <div className="flex justify-start pb-2">
+            <div className="ka-hero-rise flex justify-start pb-2" style={{ '--rise-delay': '2100ms' } as React.CSSProperties}>
               <span className="eyebrow">UNITED ARAB EMIRATES · PERSONALIZED LUXURY</span>
             </div>
 
             <h1
-              className="font-ar-display text-[#F7F2E8] leading-[1.35] text-balance m-0"
-              style={{ fontSize: 'clamp(36px, 4.6vw, 72px)' }}
+              className="ka-hero-rise font-ar-display text-[#F7F2E8] leading-[1.35] text-balance m-0"
+              style={{ fontSize: 'clamp(36px, 4.6vw, 72px)', '--rise-delay': '2300ms' } as React.CSSProperties}
             >
               ذكرياتٌ محفورةٌ <span className="ka-gold-shimmer">في الضوء.</span>
             </h1>
 
-            <p className="text-[#E8EDF2]/80 text-base md:text-lg max-w-md leading-relaxed pt-1">
+            <p className="ka-hero-rise text-[#E8EDF2]/80 text-base md:text-lg max-w-md leading-relaxed pt-1" style={{ '--rise-delay': '2550ms' } as React.CSSProperties}>
               نحوّل صورتك إلى كتلة ضوء تبقى للأبد.
             </p>
 
-            <div className="pt-2 flex flex-wrap items-center gap-6">
+            <div className="ka-hero-rise pt-2 flex flex-wrap items-center gap-6" style={{ '--rise-delay': '2800ms' } as React.CSSProperties}>
               <AppLink to="/studio/" className="btn btn--primary">
                 ابدأ ذكراك
               </AppLink>
@@ -365,24 +365,24 @@ export const HomePage: React.FC = () => {
             </div>
 
             <div className="divide-y divide-[rgba(200,169,106,0.2)] border-y border-[rgba(200,169,106,0.2)]">
-              <div className="py-5 flex items-baseline gap-5">
-                <span className="font-en-label text-xs tracking-[0.18em] text-[#C8A96A]">
+              <div className="ka-craft-row py-5 flex items-baseline gap-5">
+                <span className="ka-craft-index font-en-label text-xs tracking-[0.18em] text-[#C8A96A]">
                   01 MAP
                 </span>
                 <p className="text-sm md:text-base text-[#E8EDF2]/80 m-0">
                   نرسم صورتك في ملايين نقطة داخل الكريستال.
                 </p>
               </div>
-              <div className="py-5 flex items-baseline gap-5">
-                <span className="font-en-label text-xs tracking-[0.18em] text-[#C8A96A]">
+              <div className="ka-craft-row py-5 flex items-baseline gap-5">
+                <span className="ka-craft-index font-en-label text-xs tracking-[0.18em] text-[#C8A96A]">
                   02 ENGRAVE
                 </span>
                 <p className="text-sm md:text-base text-[#E8EDF2]/80 m-0">
                   الليزر يكتب داخل الزجاج… لا على سطحه.
                 </p>
               </div>
-              <div className="py-5 flex items-baseline gap-5">
-                <span className="font-en-label text-xs tracking-[0.18em] text-[#C8A96A]">
+              <div className="ka-craft-row py-5 flex items-baseline gap-5">
+                <span className="ka-craft-index font-en-label text-xs tracking-[0.18em] text-[#C8A96A]">
                   03 ILLUMINATE
                 </span>
                 <p className="text-sm md:text-base text-[#E8EDF2]/80 m-0">
@@ -443,6 +443,7 @@ export const HomePage: React.FC = () => {
         <div className="ka-container relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6" data-reveal>
             <label
+              onPointerMove={trackSpotlight}
               onDragOver={(e) => {
                 e.preventDefault();
                 setIsDraggingOver(true);
@@ -454,7 +455,7 @@ export const HomePage: React.FC = () => {
                 const file = e.dataTransfer.files?.[0] ?? null;
                 handleTeaserFile(file);
               }}
-              className={`block cursor-pointer p-10 md:p-14 border border-dashed rounded-[4px] text-center transition-colors duration-300 bg-[#0b0b0d]/70 backdrop-blur-md ${
+              className={`ka-spotlight block cursor-pointer p-10 md:p-14 border border-dashed rounded-[4px] text-center transition-colors duration-300 bg-[#0b0b0d]/70 backdrop-blur-md ${
                 isDraggingOver
                   ? 'border-[#F1DCA8] bg-[#17171b]/80'
                   : 'border-[rgba(200,169,106,0.4)] hover:border-[#C8A96A]'
@@ -529,7 +530,7 @@ export const HomePage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-2 border-t border-[rgba(200,169,106,0.2)]">
-            <div className="pt-6 space-y-2">
+            <div className="ka-journey-step pt-6 space-y-2">
               <div className="font-en-label text-xs tracking-[0.2em] text-[#C8A96A]">
                 01 CREATE
               </div>
@@ -538,7 +539,7 @@ export const HomePage: React.FC = () => {
                 ارفع صورتك، اختر الشكل، وشاهد النتيجة.
               </p>
             </div>
-            <div className="pt-6 space-y-2">
+            <div className="ka-journey-step pt-6 space-y-2">
               <div className="font-en-label text-xs tracking-[0.2em] text-[#C8A96A]">
                 02 APPROVE
               </div>
@@ -547,7 +548,7 @@ export const HomePage: React.FC = () => {
                 لا نقش قبل موافقتك على المعاينة.
               </p>
             </div>
-            <div className="pt-6 space-y-2">
+            <div className="ka-journey-step pt-6 space-y-2">
               <div className="font-en-label text-xs tracking-[0.2em] text-[#C8A96A]">
                 03 RECEIVE
               </div>
