@@ -175,6 +175,8 @@ export const ADDONS: AddonItem[] = addonsJson.items as AddonItem[];
 export const ADDONS_META = addonsJson._meta;
 export const DUPLICATE_LADDER: DuplicateLadderItem[] = addonsJson.duplicate_ladder as DuplicateLadderItem[];
 
+export const PACKAGES_META = packagesJson._meta;
+
 export const PACKAGES: {
   tiers: PackageTier[];
   quote_shapes: QuoteShapeItem[];

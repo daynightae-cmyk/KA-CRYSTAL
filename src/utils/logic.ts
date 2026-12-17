@@ -1,3 +1,4 @@
+import { PACKAGES_META } from '../data/siteData';
 import type { AddonItem, CollectionId, ProductItem } from '../data/siteData';
 
 export type SortOption = 'latest' | 'price-asc' | 'price-desc' | 'size';
@@ -115,7 +116,10 @@ export interface CorporateQuoteResult {
  * Quantities > 250 switch to Bespoke consultation mode.
  */
 export function calculateCorporateQuote(input: CorporateQuoteInput): CorporateQuoteResult {
-  const qty = Math.max(25, Math.min(500, Math.round(input.quantity)));
+  // Non-finite / missing quantities fall back to the smallest bookable tier
+  // (25) instead of propagating NaN through the range arithmetic.
+  const safeQty = Number.isFinite(input.quantity) ? Math.round(input.quantity) : 25;
+  const qty = Math.max(25, Math.min(500, safeQty));
   if (qty > 250) {
     return {
       isBespoke: true,
@@ -135,8 +139,12 @@ export function calculateCorporateQuote(input: CorporateQuoteInput): CorporateQu
     factor = 0.88 - ((qty - 100) / 150) * (0.88 - 0.78);
   }
 
+  const basePerPiece =
+    Number.isFinite(input.basePerPieceAed) && input.basePerPieceAed > 0
+      ? input.basePerPieceAed
+      : 0;
   const packagingMultiplier = input.brandedPackaging ? 1.12 : 1.0;
-  const rawEstimate = qty * input.basePerPieceAed * factor * packagingMultiplier;
+  const rawEstimate = qty * basePerPiece * factor * packagingMultiplier;
 
   const minAed = Math.round((rawEstimate * 0.9) / 50) * 50;
   const maxAed = Math.round((rawEstimate * 1.1) / 50) * 50;
@@ -171,12 +179,32 @@ export function clampOffset(offset: number, zoom: number, boxSize: number): numb
   return Math.max(-maxOffset, Math.min(maxOffset, offset));
 }
 
+/** Field length caps shared by the validator and the contact/corporate pages. */
+export const LEAD_LIMITS = {
+  name: 80,
+  email: 254,
+  phone: 20,
+  company: 120,
+  message: 1200,
+  minQuantity: 25,
+  maxQuantity: 5000,
+} as const;
+
+/**
+ * Collapses CR/LF/TAB runs inside values that get interpolated into a
+ * single-line body field (name, company, email, phone...) so a pasted
+ * multi-line value cannot forge extra lines in the generated email draft.
+ */
+export function sanitizeSingleLine(value?: string): string {
+  return (value ?? '').replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+}
+
 export interface LeadFormFields {
   name: string;
   email: string;
   phone?: string;
   company?: string;
-  quantity?: string;
+  quantity?: number | string;
   occasion?: string;
   product?: string;
   tier?: string;
@@ -188,6 +216,7 @@ export interface ValidationErrors {
   email?: string;
   phone?: string;
   company?: string;
+  quantity?: string;
   message?: string;
 }
 
@@ -196,53 +225,157 @@ export function validateLeadForm(
   options: { requireCompany?: boolean; messageOptional?: boolean } = {}
 ): ValidationErrors {
   const errors: ValidationErrors = {};
-  const nameTrim = fields.name.trim();
-  const emailTrim = fields.email.trim();
-  const phoneTrim = (fields.phone ?? '').trim();
+  const nameTrim = sanitizeSingleLine(fields.name);
+  const emailTrim = sanitizeSingleLine(fields.email);
+  const phoneTrim = sanitizeSingleLine(fields.phone);
+  const companyTrim = sanitizeSingleLine(fields.company);
   const msgTrim = fields.message.trim();
 
   if (nameTrim.length < 2) {
     errors.name = 'الرجاء إدخال الاسم (حرفين على الأقل).';
+  } else if (nameTrim.length > LEAD_LIMITS.name) {
+    errors.name = `الاسم طويل جدًا (الحد ${LEAD_LIMITS.name} حرفًا).`;
   }
 
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailPattern.test(emailTrim)) {
+  if (emailTrim.length > LEAD_LIMITS.email || !emailPattern.test(emailTrim)) {
     errors.email = 'الرجاء إدخال بريد إلكتروني صحيح.';
   }
 
   if (phoneTrim.length > 0) {
-    const cleanPhone = phoneTrim.replace(/[\s-]/g, '');
-    if (!/^\+?\d{7,15}$/.test(cleanPhone)) {
+    const cleanPhone = phoneTrim.replace(/[\s\-()]/g, '');
+    if (phoneTrim.length > LEAD_LIMITS.phone) {
+      errors.phone = `رقم الجوال طويل جدًا (الحد ${LEAD_LIMITS.phone} خانة).`;
+    } else if (!/^\+?\d{7,15}$/.test(cleanPhone)) {
       errors.phone = 'رقم الجوال يجب أن يتكون من 7 إلى 15 رقمًا.';
     }
   }
 
-  if (options.requireCompany && (!fields.company || fields.company.trim().length < 2)) {
+  if (options.requireCompany && companyTrim.length < 2) {
     errors.company = 'الرجاء إدخال اسم الشركة.';
+  } else if (companyTrim.length > LEAD_LIMITS.company) {
+    errors.company = `اسم الشركة طويل جدًا (الحد ${LEAD_LIMITS.company} حرفًا).`;
+  }
+
+  if (fields.quantity !== undefined) {
+    const rawQty =
+      typeof fields.quantity === 'number'
+        ? fields.quantity
+        : Number(String(fields.quantity).trim() || NaN);
+    if (
+      !Number.isInteger(rawQty) ||
+      rawQty < LEAD_LIMITS.minQuantity ||
+      rawQty > LEAD_LIMITS.maxQuantity
+    ) {
+      errors.quantity = `العدد يجب أن يكون رقمًا صحيحًا بين ${LEAD_LIMITS.minQuantity} و${LEAD_LIMITS.maxQuantity}.`;
+    }
   }
 
   if (!options.messageOptional && msgTrim.length < 10) {
     errors.message = 'الرجاء كتابة تفاصيل رسالتك (10 أحرف على الأقل).';
+  } else if (msgTrim.length > LEAD_LIMITS.message) {
+    errors.message = `الرسالة طويلة جدًا (الحد ${LEAD_LIMITS.message} حرف).`;
   }
 
   return errors;
 }
 
-export function buildGeneralMailto(fields: LeadFormFields): string {
+export interface GeneralDraft {
+  subject: string;
+  bodyText: string;
+  href: string;
+}
+
+/** Builds the complete inquiry draft (subject + body + mailto href). */
+export function buildGeneralDraft(fields: LeadFormFields): GeneralDraft {
   const subject = 'استفسار — KA CRYSTAL';
   const body = [
-    `الاسم: ${fields.name.trim()}`,
-    `البريد: ${fields.email.trim()}`,
-    `الجوال: ${fields.phone?.trim() || '—'}`,
-    `المناسبة: ${fields.occasion || '—'}`,
-    `القطعة: ${fields.product || '—'}`,
+    `الاسم: ${sanitizeSingleLine(fields.name)}`,
+    `البريد: ${sanitizeSingleLine(fields.email)}`,
+    `الجوال: ${sanitizeSingleLine(fields.phone) || '—'}`,
+    `المناسبة: ${sanitizeSingleLine(fields.occasion) || '—'}`,
+    `القطعة: ${sanitizeSingleLine(fields.product) || '—'}`,
     'الرسالة:',
-    fields.message.trim().slice(0, 1200),
+    fields.message.trim().slice(0, LEAD_LIMITS.message),
     '',
     '—— أُرسلت من Kacrystal.com/contact/',
   ].join('\n');
+  const bodyText = body;
+  return {
+    subject,
+    bodyText,
+    href: `mailto:admin@kacrystal.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`,
+  };
+}
 
-  return `mailto:admin@kacrystal.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+export function buildGeneralMailto(fields: LeadFormFields): string {
+  return buildGeneralDraft(fields).href;
+}
+
+export function formatAedValue(amount: number): string {
+  return `${Math.round(amount).toLocaleString('en-US')} د.إ`;
+}
+
+export interface CorporateQuoteSummaryInput {
+  company?: string;
+  name?: string;
+  email?: string;
+  phone?: string;
+  qty: number;
+  shapeLabel: string;
+  brandedPackaging: boolean;
+  occasion: string;
+  tier: string;
+  quote: CorporateQuoteResult;
+  notes?: string;
+  preparedOn?: string;
+  vatNote?: string;
+}
+
+/**
+ * Human-readable corporate quote summary for download/copy. It is an honest
+ * snapshot: explicitly indicative, VAT-excluded and never marked as sent.
+ */
+export function buildCorporateQuoteSummary(input: CorporateQuoteSummaryInput): string {
+  const company = sanitizeSingleLine(input.company) || '—';
+  const name = sanitizeSingleLine(input.name) || '—';
+  const email = sanitizeSingleLine(input.email) || '—';
+  const phone = sanitizeSingleLine(input.phone) || '—';
+  const notes = (input.notes ?? '').trim().slice(0, LEAD_LIMITS.message) || '—';
+  const lines = [
+    'KA CRYSTAL — ملخص طلب عرض سعر شركات (تقدير إرشادي)',
+  ];
+  if (input.preparedOn) lines.push(`تاريخ التجهيز: ${sanitizeSingleLine(input.preparedOn)}`);
+  lines.push(
+    '',
+    '— بيانات الجهة —',
+    `الشركة: ${company}`,
+    `الاسم: ${name}`,
+    `البريد: ${email}`,
+    `الجوال: ${phone}`,
+    '',
+    '— تفاصيل الطلب —',
+    `العدد التقريبي: ${input.qty} قطعة`,
+    `الشكل: ${sanitizeSingleLine(input.shapeLabel)}`,
+    `التغليف: ${input.brandedPackaging ? 'بهوية الشركة (+12%)' : 'قياسي أسود'}`,
+    `المناسبة: ${sanitizeSingleLine(input.occasion)}`,
+    `الباقة: ${sanitizeSingleLine(input.tier)}`,
+    '',
+    '— التقدير الإرشادي —',
+    `التقدير: ${input.quote.formattedRange}`,
+    input.quote.isBespoke
+      ? 'ملاحظة: الكميات فوق 250 قطعة تُسعَّر كمشروع تصميم خاص بعد مراجعة المتطلبات.'
+      : `معامل الكمية: ×${input.quote.factor.toFixed(3)}${input.brandedPackaging ? ' · التغليف المخصص: +12%' : ''}`,
+    `التقدير إرشادي وغير نهائي — ${sanitizeSingleLine(input.vatNote) || PACKAGES_META.vat_note_ar} يُعتمد بعد مراجعة التصميم والتغليف.`,
+    '',
+    '— ملاحظات —',
+    notes,
+    '',
+    '— الحالة —',
+    'لم يُرسل هذا الطلب تلقائيًا. أرسل الملخص أو افتح مسودة البريد من صفحة الشركات، أو راسلنا على admin@kacrystal.com.',
+    '—— جاهز من Kacrystal.com/corporate/'
+  );
+  return lines.join('\n');
 }
 
 export function buildProductInquiryMailto(
@@ -342,22 +475,38 @@ export function buildCorporateQuoteMailto(params: {
   tier: string;
   range: string;
   notes: string;
+  shapeLabel?: string;
+  brandedPackaging?: boolean;
+  vatNote?: string;
+  preparedOn?: string;
 }): { href: string; bodyText: string } {
-  const subject = `طلب عرض سعر شركات — ${params.company.trim()} — ${params.qty} قطعة — KA CRYSTAL`;
-  const bodyText = [
-    `الشركة: ${params.company.trim()}`,
-    `الاسم: ${params.name.trim()}`,
-    `البريد: ${params.email.trim()}`,
-    `الجوال: ${params.phone?.trim() || '—'}`,
+  const company = sanitizeSingleLine(params.company);
+  const subject = `طلب عرض سعر شركات — ${company} — ${params.qty} قطعة — KA CRYSTAL`;
+  const lines = [
+    `الشركة: ${company}`,
+    `الاسم: ${sanitizeSingleLine(params.name)}`,
+    `البريد: ${sanitizeSingleLine(params.email)}`,
+    `الجوال: ${sanitizeSingleLine(params.phone) || '—'}`,
     `العدد التقريبي: ${params.qty}`,
-    `المناسبة: ${params.occasion}`,
-    `الباقة: ${params.tier}`,
-    `التقدير الإرشادي المعروض: ${params.range} (غير نهائي)`,
+    `المناسبة: ${sanitizeSingleLine(params.occasion)}`,
+    `الباقة: ${sanitizeSingleLine(params.tier)}`,
+  ];
+  if (params.shapeLabel) lines.push(`الشكل: ${sanitizeSingleLine(params.shapeLabel)}`);
+  if (typeof params.brandedPackaging === 'boolean') {
+    lines.push(`التغليف: ${params.brandedPackaging ? 'بهوية الشركة (+12%)' : 'قياسي أسود'}`);
+  }
+  lines.push(`التقدير الإرشادي المعروض: ${sanitizeSingleLine(params.range)} (غير نهائي)`);
+  lines.push(
+    `ضريبة القيمة المضافة: ${sanitizeSingleLine(params.vatNote) || PACKAGES_META.vat_note_ar}`
+  );
+  if (params.preparedOn) lines.push(`تاريخ التجهيز: ${sanitizeSingleLine(params.preparedOn)}`);
+  lines.push(
     'ملاحظات:',
-    params.notes.trim().slice(0, 1200) || '—',
+    params.notes.trim().slice(0, LEAD_LIMITS.message) || '—',
     '',
-    '—— أُرسلت من Kacrystal.com/corporate/',
-  ].join('\n');
+    '—— أُرسلت من Kacrystal.com/corporate/'
+  );
+  const bodyText = lines.join('\n');
 
   return {
     href: `mailto:admin@kacrystal.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`,
