@@ -1310,3 +1310,71 @@ canvas[data-testid$='gold-dust'] {
     transform: none !important;
   }
 }
+
+/* --- V3 — card glow, Ken Burns breathing, CTA halo --- */
+
+/* Warm gold under-glow for hovered/focused product cards (no zoom change). */
+.product-card:hover .product-card__media,
+.product-card:focus-visible .product-card__media {
+  box-shadow: 0 22px 55px -20px rgba(200, 169, 106, 0.3),
+    0 0 24px -6px rgba(200, 169, 106, 0.16);
+}
+
+/* Slow cinematic breathing for full-bleed band imagery. */
+@keyframes ka-kenburns-breathe {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+.ka-kenburns {
+  animation: ka-kenburns-breathe 26s var(--ease-lux) infinite alternate;
+  will-change: transform;
+  transform-origin: 50% 50%;
+}
+
+/* Pulsing gold halo behind primary CTAs. */
+.ka-btn-halo {
+  position: relative;
+  isolation: isolate;
+}
+.ka-btn-halo::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  z-index: -1;
+  border-radius: 999px;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgba(200, 169, 106, 0.3),
+    rgba(200, 169, 106, 0.08) 58%,
+    transparent 75%
+  );
+  animation: ka-halo-pulse 3.6s var(--ease-lux) infinite;
+}
+@keyframes ka-halo-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ka-kenburns {
+    animation: none !important;
+    transform: none !important;
+  }
+  .ka-btn-halo::before {
+    animation: none !important;
+    opacity: 0.45;
+    transform: none;
+  }
+}

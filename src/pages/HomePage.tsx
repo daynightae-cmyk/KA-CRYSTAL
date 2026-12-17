@@ -100,7 +100,7 @@ export const HomePage: React.FC = () => {
             </p>
 
             <div className="ka-hero-rise pt-2 flex flex-wrap items-center gap-6" style={{ '--rise-delay': '2800ms' } as React.CSSProperties}>
-              <AppLink to="/studio/" className="btn btn--primary">
+              <AppLink to="/studio/" className="btn btn--primary ka-btn-halo">
                 ابدأ ذكراك
               </AppLink>
               <AppLink to="/collections/" className="btn btn--text">
@@ -525,7 +525,7 @@ export const HomePage: React.FC = () => {
               decoding="async"
               width={2048}
               height={1152}
-              className="w-full h-full object-cover object-center"
+              className="w-full h-full object-cover object-center ka-kenburns"
             />
           </div>
 
@@ -701,7 +701,7 @@ export const HomePage: React.FC = () => {
           </h2>
           <div className="w-20 h-[1px] bg-[#C8A96A]/65 mx-auto" aria-hidden="true" />
           <div className="pt-2 flex flex-col items-center gap-4">
-            <AppLink to="/studio/" className="btn btn--primary">
+            <AppLink to="/studio/" className="btn btn--primary ka-btn-halo">
               ابدأ الآن
             </AppLink>
             <span className="font-en-label text-xs tracking-[0.22em] text-[#E8EDF2]/65">
