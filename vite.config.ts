@@ -7,7 +7,8 @@ import { defineConfig } from 'vite';
 const ROOT_DIR = import.meta.dirname;
 
 export default defineConfig(() => {
-  const base = process.env.GITHUB_PAGES === 'true' ? '/kacrystal/' : '/';
+  // GitHub Pages project URLs are case-sensitive; the repository path is KA-CRYSTAL.
+  const base = process.env.GITHUB_PAGES === 'true' ? '/KA-CRYSTAL/' : '/';
   return {
     base,
     plugins: [

@@ -21,6 +21,8 @@ const packageJsonPath = path.join(ROOT, 'package.json');
 const lockPath = path.join(ROOT, 'package-lock.json');
 const nvmrcPath = path.join(ROOT, '.nvmrc');
 const workflowPath = path.join(ROOT, '.github', 'workflows', 'deploy.yml');
+const viteConfigPath = path.join(ROOT, 'vite.config.ts');
+const notFoundPath = path.join(ROOT, 'public', '404.html');
 
 interface PackageJson {
   name: string;
@@ -154,6 +156,15 @@ test('CI Node version is pinned via .nvmrc and matches package.json engines', ()
     engines.includes(nvm),
     `package.json engines.node ("${engines}") must include the .nvmrc major (${nvm}).`
   );
+});
+
+test('GitHub Pages base and 404 redirect match the case-sensitive repository URL', () => {
+  const viteConfig = fs.readFileSync(viteConfigPath, 'utf8');
+  const notFound = fs.readFileSync(notFoundPath, 'utf8');
+  assert.match(viteConfig, /GITHUB_PAGES === 'true' \? '\/KA-CRYSTAL\/' : '\/'/);
+  assert.match(notFound, /\/KA-CRYSTAL\//);
+  assert.doesNotMatch(viteConfig, /'\/kacrystal\/'/);
+  assert.doesNotMatch(notFound, /\/kacrystal\//);
 });
 
 test('self-hosted font files referenced by the stylesheet exist and are non-empty', () => {
