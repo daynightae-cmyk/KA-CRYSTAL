@@ -1,6 +1,7 @@
 import React from 'react';
 import { resolveSceneAsset } from '../data/siteData';
 import { AppLink } from '../components/AppRouterContext';
+import { GoldDustField } from '../components/GoldDustField';
 import { usePageMeta } from '../seo/usePageMeta';
 
 const PILLARS = [
@@ -56,12 +57,14 @@ export const AboutPage: React.FC = () => {
               'linear-gradient(90deg, rgba(5,5,6,0.92) 0%, rgba(5,5,6,0.72) 48%, rgba(5,5,6,0.22) 100%)',
           }}
         />
+        {/* Sparse gold dust drifting through the atelier light */}
+        <GoldDustField className="absolute inset-0" density={0.00005} testId="about-gold-dust" />
         <div className="ka-container relative z-10 py-24 flex justify-end">
           <div className="w-full lg:w-[42%] space-y-5">
-            <span className="eyebrow">THE HOUSE</span>
+            <span className="ka-hero-rise eyebrow" style={{ '--rise-delay': '150ms' } as React.CSSProperties}>THE HOUSE</span>
             <h1
-              className="font-ar-display text-[#F7F2E8] leading-[1.3] m-0"
-              style={{ fontSize: 'clamp(32px, 4.2vw, 60px)' }}
+              className="ka-hero-rise font-ar-display text-[#F7F2E8] leading-[1.3] m-0"
+              style={{ fontSize: 'clamp(32px, 4.2vw, 60px)', '--rise-delay': '320ms' } as React.CSSProperties}
             >
               هويةٌ إماراتية… وحرفةٌ عالمية.
             </h1>
